@@ -1,0 +1,37 @@
+/* Lobby layout (Create at Join): iisang sukat sa 1920x1080 stage, kaya pareho sa lahat ng device.
+   Kaliwa: x 652-1300 | Kanan (Select): x 1332-1736 | ilalim: y 980 */
+#mainMenu :is(#sHost,#sJoin) .lb{left:652px;top:104px;margin:0;font-size:100px;line-height:1.1}
+#mainMenu :is(#sHost,#sJoin) .nm{left:652px;top:236px;width:648px;height:88px;box-sizing:border-box}
+#mainMenu #sHost .code, #mainMenu #sJoin #boxes, #mainMenu #sJoin #jCode{left:652px;top:348px;width:648px;height:76px;margin:0;box-sizing:border-box}
+#mainMenu #sJoin #boxes b{height:72px;box-sizing:border-box}
+#mainMenu :is(#sHost,#sJoin) .plist{left:652px;top:448px;width:648px;height:416px;padding:0;box-sizing:border-box;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:16px}
+#mainMenu :is(#sHost,#sJoin) .pc{gap:16px;padding:0 14px;font-size:26px}
+#mainMenu :is(#sHost,#sJoin) .pc img{width:82px;height:82px}
+#mainMenu :is(#sHost,#sJoin) .pc small{font-size:18px;margin-top:4px;padding:2px 10px}
+#mainMenu #hGo, #mainMenu #jGo{left:1116px!important;top:892px!important;width:184px!important;height:71px!important;border-radius:36px!important}
+#mainMenu :is(#sHost,#sJoin)::after{left:1332px;top:236px;width:404px;height:744px}
+#mainMenu :is(#sHost,#sJoin) .se{left:1332px;top:258px;width:404px;margin:0}
+#mainMenu :is(#sHost,#sJoin) .av:is([data-k=mint],[data-k=lilac],[data-k=violet]){left:1367px!important}
+#mainMenu :is(#sHost,#sJoin) .av:is([data-k=lime],[data-k=rose],[data-k=coral]){left:1551px!important}
+#mainMenu :is(#sHost,#sJoin) .av:is([data-k=mint],[data-k=lime]){top:344px!important}
+#mainMenu :is(#sHost,#sJoin) .av:is([data-k=lilac],[data-k=rose]){top:556px!important}
+#mainMenu :is(#sHost,#sJoin) .av:is([data-k=violet],[data-k=coral]){top:768px!important}
+
+/* Ready status ng bawat player (nakikita ng lahat sa lobby) */
+#mainMenu :is(#sHost,#sJoin) .pc{position:relative}
+#mainMenu .pc.nr small{background:#b9a3ab}
+#mainMenu .pc.rdy,#mainMenu .pc.me.rdy{border-color:#3aa896;box-shadow:0 6px 0 #25796c}
+#mainMenu .pc.rdy img{border-color:#3aa896}
+#mainMenu .pc.rdy small,#mainMenu .pc.me.rdy small{background:#3aa896}
+#mainMenu .pc.rdy::before{content:"";position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;background:#3aa896}
+#mainMenu .pc.rdy::after{content:"";position:absolute;right:23px;top:17px;width:8px;height:16px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(45deg)}
+#mainMenu #jGo.isReady{background:linear-gradient(#fff3e3,#f7dfcc);--sh:#e3b6a6;color:#5b3b4d;text-shadow:none}
+
+/* ready status sa lobby */
+#mainMenu :is(#sHost,#sJoin) .rdyStat{display:none;position:absolute;left:652px;top:890px;width:440px;height:68px;box-sizing:border-box;align-items:center;justify-content:center;border-radius:34px;background:#fff;border:4px solid #e3b6a6;color:#5b3b4d;font-size:28px;font-weight:700}
+#mainMenu :is(#sHost,#sJoin) .rdyStat.show{display:flex}
+#mainMenu :is(#sHost,#sJoin) .rdyStat.all{background:#3aa896;border-color:#25796c;color:#fff}
+#mainMenu :is(#sHost,#sJoin) .pc.rdy{background:#e4f7f1}
+#mainMenu #hGo.allReady{animation:kplGo 1s ease-in-out infinite}
+@keyframes kplGo{50%{filter:brightness(1.12);box-shadow:0 0 0 10px rgba(58,168,150,.35)}}
+@media (prefers-reduced-motion:reduce){#mainMenu #hGo.allReady{animation:none;box-shadow:0 0 0 8px rgba(58,168,150,.35)}}

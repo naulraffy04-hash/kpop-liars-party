@@ -1,0 +1,23 @@
+/* === FIX: black glitches sa main menu === */
+/* walang dark/black na tap flash at focus box sa buttons (mobile) */
+#mainMenu, #mainMenu * { -webkit-tap-highlight-color: rgba(0,0,0,0) !important; }
+#mainMenu button {
+  -webkit-appearance: none; appearance: none;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+}
+#mainMenu button:focus:not(:focus-visible) { outline: none; }
+/* "transparent" = transparent BLACK sa ibang browser -> madilim na halo/fringe. Gawing same-color na transparent. */
+
+#mainMenu .mmD img { image-rendering: auto; background: transparent; }
+/* buttons: filter + malaking blurred shadow ang nagdudulot ng black flash lalo na sa fullscreen -> tanggalin ang filter, sariling layer */
+#mainMenu .hit, #mainMenu .hit:hover, #mainMenu .hit.dn { filter: none !important; }
+#mainMenu .hit {
+  transition: transform .14s, box-shadow .14s !important;
+  will-change: transform;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+}
+@media (hover: hover) { #mainMenu .hit:hover { transform: translateY(-5px) scale(1.03) translateZ(0); } }
+#mainMenu .hit.dn { transform: translateY(3px) scale(.96) translateZ(0); }
+/* z-index na ina-animate ng cards (zup) = repaint flash; ilipat sa fixed na stacking */

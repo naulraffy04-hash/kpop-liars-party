@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="screen-orientation" content="landscape"><meta name="x5-orientation" content="landscape"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#7d6a76">
+<script src="js/pwa-manifest.js"></script>
+<title>K-Pop Liar's Card: 3D Table View Demo</title>
+<meta name="claude:search" content="A real 3D table view of a K-pop liar's card game for up to 6 players: a round white and light pink lacquer table with a glowing LED strip reading K-POP LIARS PARTY, set on a tiled floor with a soft sofa and decorated walls. Chibi cat idols sit around the table facing it in a neon K-pop club room, with your hand of cards fanned out at the bottom. Built with Three.js, with a 3D bomb in front of each player, a target card, a turn timer, and a selectable player count.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Comfortaa:wght@700&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="css/01-base-hud.css">
+<link rel="stylesheet" href="css/02-cozy-theme.css">
+<link rel="stylesheet" href="css/03-loading-screen.css">
+<link rel="stylesheet" href="css/04-main-menu.css">
+<link rel="stylesheet" href="css/05-fonts-menu-buttons.css">
+<link rel="stylesheet" href="css/06-unified-overrides.css">
+<link rel="stylesheet" href="css/07-menu-glitch-fix.css">
+<link rel="stylesheet" href="css/08-menu-static-art.css">
+<link rel="stylesheet" href="css/09-how-to-play-fix.css">
+<link rel="stylesheet" href="css/10-menu-backdrop.css">
+<link rel="stylesheet" href="css/11-startup-clean.css">
+<link rel="stylesheet" href="css/12-lobby-layout.css">
+<link rel="stylesheet" href="css/13-chat.css">
+</head>
+<body>
+<!-- ===== LOADING SCREEN (cute, on theme) ===== -->
+<div id="loader" role="status" aria-label="Loading">
+  <div class="ld-dots"></div>
+  <div class="ld-card">
+    <svg class="ld-cat" viewBox="0 0 200 184" aria-hidden="true">
+      <g stroke="#5b2a45" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M34 80 L40 20 Q41 11 49 16 L90 44 Z" fill="#fff"/>
+        <path d="M166 80 L160 20 Q159 11 151 16 L110 44 Z" fill="#fff"/>
+        <ellipse cx="100" cy="106" rx="78" ry="62" fill="#fff"/>
+        <ellipse cx="70" cy="170" rx="19" ry="12" fill="#fff"/>
+        <ellipse cx="130" cy="170" rx="19" ry="12" fill="#fff"/>
+      </g>
+      <path d="M47 64 L49 36 L74 52 Z" fill="#ffb3d1"/>
+      <path d="M153 64 L151 36 L126 52 Z" fill="#ffb3d1"/>
+      <g fill="#ffb3d1"><circle cx="64" cy="170" r="3.4"/><circle cx="76" cy="170" r="3.4"/><circle cx="124" cy="170" r="3.4"/><circle cx="136" cy="170" r="3.4"/></g>
+      <g stroke="#5b2a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M62 104 Q74 88 86 104"/><path d="M114 104 Q126 88 138 104"/>
+        <path d="M89 130 Q94.5 140 100 130 Q105.5 140 111 130"/>
+      </g>
+      <g stroke="#5b2a45" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M30 118 L52 122"/><path d="M28 130 L52 129"/><path d="M170 118 L148 122"/><path d="M172 130 L148 129"/></g>
+      <path d="M95 116 L105 116 L100 123 Z" fill="#ff7aa8" stroke="#5b2a45" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="54" cy="122" rx="12" ry="7" fill="#ff9ec4" opacity=".7"/>
+      <ellipse cx="146" cy="122" rx="12" ry="7" fill="#ff9ec4" opacity=".7"/>
+      <g stroke="#5b2a45" stroke-width="4" stroke-linejoin="round"><path d="M100 54 L88 44 L88 62 Z" fill="#ff4fa3"/><path d="M100 54 L112 44 L112 62 Z" fill="#ff4fa3"/><circle cx="100" cy="54" r="6" fill="#ffd25e"/></g>
+    </svg>
+    <div class="ld-main">
+      <div class="ld-load">
+        <h1 class="ld-title">K-POP LIARS<br><small>PARTY</small></h1>
+        <div class="ld-led"></div>
+        <div class="ld-fuse">
+          <div class="ld-track"><div class="ld-fill" id="ldFill"></div><div class="ld-spark" id="ldSpark">&#10022;</div></div>
+          <svg class="ld-bomb" id="ldBomb" viewBox="0 0 64 72" aria-hidden="true">
+            <g stroke="#5b2a45" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M36 13 Q46 2 55 9" fill="none"/>
+              <rect x="24" y="12" width="18" height="12" rx="3" fill="#b79cff"/>
+              <circle cx="32" cy="46" r="23" fill="#ff4fa3"/>
+            </g>
+            <ellipse cx="21" cy="36" rx="6" ry="3.6" fill="#fff" opacity=".6" transform="rotate(-30 21 36)"/>
+            <circle cx="24" cy="48" r="3" fill="#5b2a45"/><circle cx="40" cy="48" r="3" fill="#5b2a45"/>
+            <ellipse cx="18" cy="55" rx="4.5" ry="3" fill="#ffd0e6"/><ellipse cx="46" cy="55" rx="4.5" ry="3" fill="#ffd0e6"/>
+            <path d="M28 55 Q32 60 36 55" fill="none" stroke="#5b2a45" stroke-width="3" stroke-linecap="round"/>
+            <path class="ld-sparkfuse" d="M55 1 L57 6.5 L63 7 L58.5 10.5 L60 16 L55 13 L50 16 L51.5 10.5 L47 7 L53 6.5 Z" fill="#ffd25e"/>
+          </svg>
+        </div>
+        <p class="ld-tip" id="ldTip">Lying is allowed... just don't get caught!</p>
+        <p class="ld-pct"><span id="ldPct">0</span>%</p>
+      </div>
+      <div class="ld-err">
+        <p id="ldErrTxt">Oops! The game could not load.</p>
+        <button id="ldRetry" type="button">Try again</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/loader.js"></script>
+<!-- ===== end LOADING SCREEN ===== -->
+<script src="js/menu-gate.js"></script>
+<div id="room">
+  <canvas id="gl"></canvas>
+  <div id="net" role="status" aria-live="polite"></div>
+  <div id="tags"></div><div id="flash"></div><div id="vig"></div><div id="vig2"></div><div id="liarFx"><span>LIAR!</span><em id="liarWho"></em></div><canvas id="cf"></canvas>
+  <button class="hud" id="snd">ðŸ”Š</button>
+  <div class="hud" id="theme"><b>Target</b><span class="tcard"></span></div>
+  <div class="hud" id="stat">ðŸƒ 8 Â· ðŸ”Œ 5</div>
+  <div class="hud" id="timer" data-low="false">29s</div>
+  <div id="msg">Pick a card, then Play</div>
+  <div id="handWrap"><div id="handScroll"><div id="hand"></div></div></div>
+  <div id="bar"><button id="playBtn" disabled>Play</button><button id="liarBtn">LIAR!</button></div>
+  <div id="wirePick"><div id="wireTitle"></div><div id="wireBtns"></div></div>
+  <button class="hud" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></svg></button>
+  <div id="yourTurn"><span>YOUR TURN</span></div>
+  <div class="hud" id="lastPlay"></div>
+  <div class="hud" id="claims" role="log" aria-live="polite" aria-label="Claims this round"></div>
+  <div class="hud" id="roundChip"></div>
+  <div class="hud" id="myEmo"></div>
+  <button class="hud" id="emoBtn" aria-label="Emotes"></button>
+  <div class="hud" id="emoRow"></div>
+  <div class="ov" id="howUI"><div id="hwWrap"><div id="hwBox"><div id="hwSheet"></div><div id="hwSlides" lang="en"></div><button class="hwArr" id="hwPrev" aria-label="Previous"></button><button class="hwArr" id="hwNext" aria-label="Next"></button><div id="hwDots"></div><button id="hwX" aria-label="Close"></button><button id="hwOk" aria-label="Got it"></button></div></div></div>
+  <div id="specBar"><span class="chip">Spectating Â· drag to look around</span><button id="specLeave">Leave</button></div>
+  <div class="ov" id="pauseUI"><div class="box"><h2>Paused</h2><p>Take a breather</p><div class="nrow"><span>Your name</span><input id="pName" maxlength="12" placeholder="You" autocomplete="off"></div><div class="prow" id="pRow"><span>Players</span><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div><div class="btns"><button class="go" id="pResume">Resume</button><div class="two"><button class="soft" id="pSnd">Sound: On</button><button class="soft" id="pHow">How to play</button></div><button class="soft" id="pMotion">Motion: Full</button><button class="alt" id="pLeave">Leave game</button></div></div></div>
+  <div class="ov" id="resultUI"><div class="box resultBox"><button class="rClose" id="rClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><span id="rTag"></span><h2 id="rTitle"></h2><p id="rSub"></p><div id="rStats"><span><small>Rounds</small><b id="rRounds"></b></span><span><small>Record</small><b id="rRec"></b></span><span><small id="rStreakLbl">Streak</small><b id="rStreak"></b></span></div><div class="btns"><button class="go" id="rAgain">Play Again</button><button class="soft" id="rMenu">Menu</button></div></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="js/rotation-fullscreen.js"></script>
+<script src="js/icons-emotes.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/chars-extra.js"></script>
+<script src="js/game.js"></script>
+
+
+
+<!-- ===== MAIN MENU (cute, on theme) ===== -->
+<script src="js/main-menu.js"></script>
+<script src="js/server-config.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/online.js"></script>
+<!-- ===== end MAIN MENU ===== -->
+</body>
+</html>
+

@@ -1,0 +1,43 @@
+/* Chat (online lang): katabi ng emote button sa baba-kaliwa, iisang pwesto sa lahat ng device */
+#room#room :is(#chatBtn, #chatBox)[hidden], html.kpl-counting #room#room :is(#chatBtn, #chatBox) { display: none !important; }
+#room#room #chatBtn {
+  position: absolute; z-index: 40; bottom: 12px;
+  left: calc(var(--li, 12px) + var(--ib, 44px) + 10px);
+  width: var(--ib, 44px); height: var(--ib, 44px); min-width: 44px; min-height: 44px;
+  padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: linear-gradient(#fffefd, #ffd9e8); color: #d6407f; border: 3px solid #fff;
+  box-shadow: 0 4px 0 #f0aac6, 0 8px 14px rgba(214, 64, 127, .25);
+}
+#chatBtn svg { width: 62%; height: 62%; }
+#chatBtn i {
+  position: absolute; top: -6px; right: -6px; min-width: 18px; border-radius: 9px;
+  background: #e24a86; color: #fff; font: 700 11px/18px system-ui, sans-serif; font-style: normal;
+}
+#chatBtn i:empty { display: none; }
+#room#room #chatBox {
+  position: absolute; z-index: 41; left: var(--li, 12px); bottom: calc(var(--ib, 44px) + 24px);
+  width: min(270px, calc(100% - 24px)); box-sizing: border-box; padding: 8px;
+  display: flex; flex-direction: column; gap: 6px;
+  background: linear-gradient(#fffdfb, #ffe6f1); border: 3px solid #fff; border-radius: 18px;
+  box-shadow: 0 5px 0 #f0aac6, 0 14px 26px rgba(90, 20, 60, .35);
+  font: 600 13px/1.35 "Comfortaa", system-ui, sans-serif; color: #5a2244;
+}
+#chatLog { height: min(120px, 24vh); overflow-y: auto; overflow-wrap: anywhere; user-select: text; touch-action: pan-y; }
+#chatLog b { color: #d6407f; }
+#chatQuick { display: flex; gap: 4px; margin-bottom: 6px; }
+#chatBox button {
+  flex: 1; min-height: 34px; padding: 0 6px; cursor: pointer; border: 2px solid #f6b4cf;
+  border-radius: 99px; background: #fff; color: #b8346a; font: inherit; font-size: 12px;
+}
+#chatForm { display: flex; gap: 4px; }
+#chatIn { flex: 1; min-width: 0; font: 16px system-ui, sans-serif; padding: 6px 10px; border: 2px solid #f6b4cf; border-radius: 99px; }
+#chatForm button { flex: 0 0 auto; }
+/* yellow focus ring: manipis at nasa loob ng espasyo, hindi dumidikit sa quick buttons */
+#chatBox :is(input, button):focus-visible { outline: 2px solid #ffd25e; outline-offset: 0; }
+#chatIn:focus-visible { border-color: #f6b4cf; }
+/* touch: kapag nagta-type, umaakyat para hindi matakpan ng keyboard */
+@media (pointer: coarse) {
+  #room#room #chatBox.typing { top: 8px; bottom: auto; }
+  #chatBox.typing #chatLog { height: 56px; }
+  #chatBox.typing #chatQuick { display: none; }
+}

@@ -1,0 +1,590 @@
+/* ================= BASE + HUD (original) ================= */
+:root {
+  --bg1: #7d6a76;
+  --pink: #ff4fa3;
+  --cyan: #37e6ff;
+  --gold: #ffd25e;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  height: 100%;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg1);
+  color: #fff;
+  font-family: "Gowun Dodum", system-ui, sans-serif;
+  overflow: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg1);
+  z-index: 20;
+}
+#room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 560px;
+  overflow: hidden;
+}
+#gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hud {
+  position: absolute;
+  z-index: 12;
+  font-size: 14px;
+}
+#theme {
+  top: 12px;
+  left: 12px;
+  background: #fff;
+  color: #2a1450;
+  padding: 8px 12px;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+#theme b {
+  display: inline-block;
+  background: var(--pink);
+  color: #fff;
+  border-radius: 6px;
+  padding: 1px 7px;
+  margin-right: 6px;
+  font-size: 12px;
+}
+.tcard {
+  display: inline-block;
+  vertical-align: middle;
+  width: 54px;
+  height: 76px;
+  border: 3px solid #ff6fb0;
+  border-radius: 8px;
+  background: #fff center/cover;
+}
+#timer {
+  top: 116px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font: 18px "Bagel Fat One";
+}
+#timer[data-low="true"] {
+  color: #ff6b6b;
+}
+#tags {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  text-align: center;
+  will-change: transform;
+}
+.tg .nm {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.tg .lv {
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.tg.turn .nm {
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px var(--cyan);
+}
+.tg.turn .nm::after {
+  content: "turn";
+  padding-left: 15px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 2.2l2.15 7.15 7.15 2.15-7.15 2.15L12 20.8l-2.15-7.15L2.7 11.5l7.15-2.15z'/%3E%3C/svg%3E") left center/13px 13px no-repeat;
+  font-size: 10px;
+  letter-spacing: 1px;
+  opacity: 0.9;
+}
+.tg.turn.me .nm::after {
+  content: "turn mo";
+}
+.tg.winner .nm {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px var(--gold);
+  background: rgba(120, 70, 0, 0.75);
+}
+.tg.winner .lv {
+  font-size: 14px;
+  color: #fff;
+}
+#handWrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  height: calc(var(--ch) + 112px);
+  --cw: 112px;
+  --ch: 164px;
+  z-index: 10;
+  pointer-events: none;
+}
+#handScroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  perspective: 700px;
+}
+#handScroll::-webkit-scrollbar {
+  display: none;
+}
+#hand {
+  position: relative;
+  height: 100%;
+  margin: 0 auto;
+}
+.card {
+  position: absolute;
+  pointer-events: auto;
+  left: calc(var(--x) * 1px);
+  bottom: 4px;
+  width: var(--cw);
+  height: var(--ch);
+  margin: 0;
+  border-radius: 11px;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--c) * var(--a) * 1deg)) translateY(calc(var(--c) * var(--c) * 0.9px))
+    rotateX(10deg);
+  background: var(--face);
+  border: 3px solid #ff6fb0;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 0.22s;
+}
+.card:hover {
+  transform: rotate(calc(var(--c) * var(--a) * 1deg)) translateY(-18px);
+}
+.card.selected {
+  transform: rotate(calc(var(--c) * var(--a) * 1deg)) translateY(-46px) scale(1.06);
+  box-shadow:
+    0 0 0 3px var(--cyan),
+    0 0 22px var(--cyan),
+    0 14px 22px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+}
+.card.dealin {
+  animation: dealIn 0.55s cubic-bezier(0.2, 1.15, 0.4, 1) backwards;
+  animation-delay: calc(0.35s + var(--n) * 75ms);
+}
+@keyframes dealIn {
+  from {
+    transform: translateY(280px) rotate(0deg) scale(0.5);
+    opacity: 0;
+  }
+}
+#wirePick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 14;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+#wireTitle {
+  background: rgba(0, 0, 0, 0.65);
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+#wireBtns {
+  display: flex;
+  gap: 12px;
+}
+#wireBtns button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 0;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+}
+#flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 245, 210, 0.9),
+    rgba(255, 140, 60, 0.35) 60%,
+    transparent
+  );
+}
+#flash.go {
+  animation: fl 0.5s ease-out;
+}
+@keyframes fl {
+  0% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.tg.dead {
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+#bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 12;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+button {
+  font: 18px "Bagel Fat One";
+  border: 0;
+  border-radius: 14px;
+  padding: 10px 26px;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+}
+button:active {
+  transform: translateY(3px);
+}
+#playBtn {
+  background: linear-gradient(#37e6ff, #2a8dff);
+}
+#liarBtn {
+  background: linear-gradient(#ff4fa3, #d6237a);
+}
+button:disabled {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+#msg {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  z-index: 12;
+  font-size: 14px;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 4px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  #handWrap {
+    --cw: 94px;
+    --ch: 138px;
+  }
+  #msg {
+    top: 104px;
+  }
+  #theme {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}
+.card.pop {
+  animation: popC 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes popC {
+  0% {
+    transform: rotate(calc(var(--c) * var(--a) * 1deg)) translateY(-14px) scale(0.9);
+  }
+  55% {
+    transform: rotate(calc(var(--c) * var(--a) * 1deg)) translateY(-62px) scale(1.16);
+  }
+  100% {
+    transform: rotate(calc(var(--c) * var(--a) * 1deg)) translateY(-46px) scale(1.06);
+  }
+}
+#timer[data-low="true"] {
+  animation: tp 0.5s ease-in-out infinite;
+}
+@keyframes tp {
+  50% {
+    transform: scale(1.15);
+  }
+}
+#vig,
+#vig2,
+#liarFx,
+#cf {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#cf {
+  z-index: 14;
+  width: 100%;
+  height: 100%;
+}
+#vig {
+  z-index: 13;
+  opacity: 0;
+  box-shadow: inset 0 0 90px 10px rgba(255, 40, 80, 0.6);
+}
+#room.danger #vig {
+  animation: vg 0.5s ease-in-out infinite alternate;
+}
+@keyframes vg {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#vig2 {
+  z-index: 11;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 55%, transparent 30%, rgba(10, 0, 20, 0.75) 100%);
+  transition: opacity 0.6s;
+}
+#room.tense #vig2 {
+  opacity: 1;
+}
+#liarFx {
+  z-index: 16;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+#liarFx span {
+  font: 64px "Bagel Fat One";
+  color: #fff;
+  text-shadow:
+    0 5px 0 #d6237a,
+    0 0 24px #ff4fa3;
+  transform: rotate(-6deg);
+}
+#liarFx.go {
+  animation: lfx 1.1s ease-out;
+}
+@keyframes lfx {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  30% {
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+.tg .em {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-bottom: 2px;
+  font-size: 26px;
+  line-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.tg .em.show {
+  animation: emo 1.5s ease-out;
+}
+@keyframes emo {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.25);
+  }
+  30% {
+    transform: translate(-50%, 0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -14px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -24px);
+  }
+}
+#snd {
+  top: 12px;
+  right: 12px;
+  padding: 6px 10px;
+  font-size: 16px;
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* ===== HUD ===== */
+#room {
+  --tw: 88px;
+  --th: 124px;
+}
+#theme {
+  top: 12px;
+  left: 12px;
+  width: var(--tw);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#theme .tcard {
+  display: block;
+  width: var(--tw);
+  height: var(--th);
+  border: 4px solid #fff;
+  border-radius: 11px;
+  background-color: #fff;
+  box-shadow:
+    0 0 0 3px var(--pink),
+    0 0 18px rgba(255, 79, 163, 0.7),
+    0 8px 16px rgba(0, 0, 0, 0.35);
+}
+#theme b {
+  order: 2;
+  position: relative;
+  margin: -11px 0 0;
+  padding: 2px 14px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  font:
+    14px "Bagel Fat One",
+    system-ui,
+    sans-serif;
+  background: var(--pink);
+  color: #fff;
+}
+#timer,
+#stat {
+  left: 12px;
+  width: var(--tw);
+  box-sizing: border-box;
+  text-align: center;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(42, 20, 80, 0.82);
+  color: #fff;
+}
+#timer {
+  top: calc(var(--th) + 36px);
+  padding: 5px 0;
+  font-size: 20px;
+}
+#stat {
+  top: calc(var(--th) + 74px);
+  padding: 5px 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#msg {
+  top: 14px;
+  width: max-content;
+  max-width: min(560px, calc(100% - 232px));
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  padding: 7px 18px;
+  border-radius: 18px;
+  background: #fff;
+  color: #2a1450;
+  font-weight: 600;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+}
+#handWrap {
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+}
+.card {
+  bottom: 18px;
+}
+#bar button {
+  min-width: 140px;
+  border: 3px solid #fff;
+}
+#bar button:disabled {
+  opacity: 1;
+  filter: grayscale(0.75) brightness(0.85);
+  color: rgba(255, 255, 255, 0.8);
+}
+@media (max-width: 620px) {
+  #room {
+    --tw: 64px;
+    --th: 90px;
+  }
+  #theme {
+    padding: 0;
+  }
+  #theme b {
+    font-size: 12px;
+    padding: 1px 9px;
+  }
+  #msg {
+    top: 12px;
+    font-size: 13px;
+    max-width: calc(100% - 176px);
+    padding: 6px 12px;
+  }
+  #stat {
+    font-size: 11px;
+  }
+  #bar button {
+    min-width: 128px;
+  }
+}

@@ -1,0 +1,26 @@
+/* ===== Menu backdrop: walang border sa gilid ng phone, tugma sa color theme =====
+   Dati: edge strips ng image ang pinupuno sa gilid -> may guhit/frame. Ngayon: malabong kopya ng mismong background
+   + lumulutang na dots (parang loading screen), at ang gilid ng main image ay naka-feather para seamless. */
+#mainMenu { background: linear-gradient(90deg, #fff1f8 0%, #ffd3e4 50%, #ff9bbd 100%); }
+#mainMenu .bgf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+#mainMenu .bgi {
+  position: absolute; inset: -8%;
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+  filter: blur(22px) saturate(1.08);
+  transform: translateZ(0);
+}
+#mainMenu .bgd {
+  position: absolute; inset: -40px;
+  background: radial-gradient(rgba(255, 255, 255, 0.75) 2px, transparent 2.6px) 0 0 / 30px 30px;
+  animation: ldscroll 8s linear infinite;
+  opacity: 0.6;
+}
+#mainMenu .stage { z-index: 1; }
+#mainMenu .shot {
+  clip-path: none !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (prefers-reduced-motion: reduce) { #mainMenu .bgd { animation: none; } }

@@ -1,0 +1,3 @@
+/* STATIC main menu art: logo + cards + stars (walang animation) */
+#mainMenu .mmS { position:absolute; inset:0; pointer-events:none; user-select:none; -webkit-user-select:none; }
+#mainMenu .mmS img { position:absolute; display:block; max-width:none; -webkit-user-drag:none; animation:none !important; transition:none !important; }

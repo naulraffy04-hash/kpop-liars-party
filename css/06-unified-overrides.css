@@ -1,0 +1,851 @@
+/* ================= UNIFIED UI OVERRIDES (v40-v42, must stay last) ================= */
+/* ===== v40 unified UI: mint = go, rose = current/danger, cream = secondary. Landscape-first ===== */
+#room#room {
+  --ib: 44px;
+  --bh: 50px;
+  --li: calc(12px + env(safe-area-inset-left, 0px));
+  --ri: calc(12px + env(safe-area-inset-right, 0px));
+  --sideR: 156px;
+  --sideL: 70px;
+}
+@media (max-height: 480px) {
+  #room#room {
+    --bh: 44px;
+    --sideR: 140px;
+    --sideL: 64px;
+  }
+}
+#room#room.rot {
+  --bh: 44px;
+  --sideR: 140px;
+  --sideL: 64px;
+  --li: calc(12px + env(safe-area-inset-bottom, 0px));
+  --ri: calc(12px + env(safe-area-inset-top, 0px));
+}
+/* top-left: target, timer, stats | top-right: sound, pause, round info | bottom-left: emotes | bottom-right: Play + LIAR! */
+#room#room :is(#theme, #timer, #stat) {
+  left: var(--li);
+}
+#room#room :is(#snd, #pauseBtn, #emoBtn) {
+  width: var(--ib) !important;
+  height: var(--ib) !important;
+}
+#room#room #pauseBtn {
+  top: 12px;
+  right: var(--ri);
+}
+#room#room #snd {
+  top: 12px;
+  right: calc(var(--ri) + var(--ib) + 10px) !important;
+}
+#room#room :is(#lastPlay, #roundChip) {
+  right: var(--ri);
+  top: calc(var(--ib) + 22px) !important;
+}
+#room#room #lastPlay {
+  top: calc(var(--ib) + 78px) !important;
+}
+#room#room #emoBtn {
+  left: var(--li);
+  bottom: 12px;
+}
+#room#room #emoRow {
+  left: var(--li);
+  bottom: calc(var(--ib) + 22px);
+}
+#room#room #bar {
+  left: auto;
+  right: var(--ri);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 10px;
+  width: calc(var(--sideR) - 24px);
+}
+#room#room #bar button {
+  min-width: 0;
+  width: 100%;
+  height: var(--bh);
+  min-height: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  font-size: 18px;
+}
+#room#room #handWrap {
+  left: var(--sideL);
+  right: var(--sideR);
+}
+#room#room #wirePick {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+#room#room #wireBtns button {
+  width: var(--ib) !important;
+  height: var(--ib) !important;
+}
+/* ===== menu: same tokens as the in-game HUD ===== */
+#mainMenu {
+  --sh: #a8305f;
+}
+#mainMenu :is(#mmPlay, #mmHow, #mmQuit, #hc, #hj, #hb, #jc, #jj, #jb, #hGo, #jGo) {
+  border: 8px solid #fff;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow:
+    0 12px 0 var(--sh),
+    0 26px 30px rgba(60, 20, 40, 0.22);
+}
+#mainMenu :is(#mmPlay, #hGo, #jGo) {
+  background: linear-gradient(#7fdcc6, #3aa896);
+  --sh: #25796c;
+  color: #fff;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+}
+#mainMenu :is(#hc, #jj) {
+  background: linear-gradient(#ff9cc2, #ec5a93);
+  --sh: #a8305f;
+  color: #fff;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+}
+#mainMenu :is(#mmHow, #mmQuit, #hj, #jc, #hb, #jb) {
+  background: linear-gradient(#fff3e3, #f7dfcc);
+  --sh: #e3b6a6;
+  color: #5b3b4d;
+  text-shadow: none;
+}
+#mainMenu #mmPlay {
+  font-size: 68px;
+}
+#mainMenu :is(#hc, #hj, #jc, #jj) {
+  font-size: 76px;
+}
+#mainMenu :is(#mmHow, #mmQuit, #hb, #jb) {
+  font-size: 54px;
+}
+#mainMenu :is(#hGo, #jGo) {
+  font-size: 40px;
+  border-width: 6px;
+  box-shadow:
+    0 8px 0 var(--sh),
+    0 16px 22px rgba(60, 20, 40, 0.2);
+}
+#mainMenu .hit.dn {
+  box-shadow: 0 3px 0 var(--sh) !important;
+}
+#mainMenu :is(#sHost, #sJoin) {
+  isolation: isolate;
+}
+#mainMenu :is(#sHost, #sJoin) .shot {
+  z-index: -3;
+}
+#mainMenu :is(#sHost, #sJoin)::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  left: 596px;
+  top: 66px;
+  width: 1196px;
+  height: 962px;
+  border: 8px solid #fff;
+  border-radius: 60px;
+  background: rgba(255, 243, 227, 0.96);
+  box-shadow:
+    0 12px 0 #e3b6a6,
+    0 30px 50px rgba(60, 20, 40, 0.25);
+}
+#mainMenu :is(#sHost, #sJoin)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 1356px;
+  top: 282px;
+  width: 412px;
+  height: 722px;
+  border-radius: 44px;
+  background: #f7dfcc;
+}
+#mainMenu .hd.lb {
+  color: #ec5a93;
+  text-shadow: 0 5px 0 #fff;
+}
+#mainMenu .hd.se {
+  color: #5b3b4d;
+  text-shadow: none;
+}
+#mainMenu .nm {
+  border: 6px solid #e3b6a6;
+  background: #fff;
+}
+#mainMenu .nm:focus {
+  border-color: #ec5a93;
+}
+#mainMenu .plist {
+  background: transparent;
+}
+#mainMenu .pc {
+  border: 5px solid #fff;
+  background: #fff;
+  box-shadow: 0 6px 0 #e3b6a6;
+  color: #5b3b4d;
+}
+#mainMenu .pc img {
+  border-color: #f7dfcc;
+}
+#mainMenu .pc small {
+  background: #3aa896;
+}
+#mainMenu .pc.me {
+  border-color: #ff7fae;
+  background: #fff;
+  box-shadow: 0 6px 0 #ec5a93;
+  color: #ec5a93;
+}
+#mainMenu .pc.me img {
+  border-color: #ff7fae;
+}
+#mainMenu .pc.me small {
+  background: #ec5a93;
+}
+#mainMenu .pc.empty {
+  background: transparent;
+  border: 5px dashed #e3b6a6;
+  color: #a78d86;
+}
+#mainMenu .pc.empty .plus {
+  background: #fff;
+}
+#mainMenu .av {
+  background-color: #fff;
+  background-size: cover;
+  background-position: center;
+  border: 8px solid #fff;
+  box-shadow: 0 8px 0 #e3b6a6;
+}
+#mainMenu .av.on {
+  border: 8px solid #ec5a93;
+  box-shadow:
+    0 8px 0 #a8305f,
+    0 0 30px #ff7fae;
+}
+.av.on::after {
+  background: #ec5a93;
+}
+#mainMenu :is(.code, #hCode) {
+  color: #3aa896;
+}
+#hCode {
+  border-color: #7fdcc6;
+}
+
+#boxes b {
+  border-color: #e3b6a6;
+  background: #fff;
+  color: #5b3b4d;
+}
+#jCode:focus + #boxes b.at {
+  background: #ffe29a;
+  box-shadow: 0 0 0 5px #ff7fae88;
+}
+#mainMenu .sheet2 {
+  background: #fff3e3;
+  border: 8px solid #fff;
+  box-shadow: 0 12px 0 #e3b6a6;
+}
+#slides .slide {
+  color: #5b3b4d;
+}
+.slide h3 {
+  color: #ec5a93;
+}
+.shotbox {
+  border-color: #e3b6a6;
+}
+.slide .shotbox i,
+.slide li i {
+  background: #ec5a93;
+}
+.slide .note {
+  background: #f7dfcc;
+}
+#mainMenu .arr {
+  border: 5px solid #fff;
+  background: #f7dfcc;
+  color: #5b3b4d;
+  box-shadow: 0 6px 0 #e3b6a6;
+}
+#dots i {
+  background: #e3b6a6;
+}
+#dots i.on {
+  background: #ec5a93;
+}
+#mainMenu #hX {
+  background: linear-gradient(#ff9cc2, #ec5a93);
+  border: 6px solid #fff;
+  box-shadow: 0 6px 0 #a8305f;
+}
+#mainMenu #hOk {
+  background: linear-gradient(#7fdcc6, #3aa896);
+  border: 6px solid #fff;
+  color: #fff;
+  box-shadow: 0 8px 0 #25796c;
+}
+#cd {
+  background: rgba(42, 20, 50, 0.55);
+}
+#cd b {
+  text-shadow: 0 10px 0 #ec5a93;
+}
+
+/* ===== v42 gummy + stitched plush: matches the pastel bow room ===== */
+:root {
+  --bry: #6b2c4f;
+  --hi: inset 0 3px 0 rgba(255, 255, 255, 0.7);
+}
+#room#room :is(#timer, #stat, #msg, #lastPlay, #roundChip, #emoRow, #wireTitle, #specBar .chip, .tg .nm) {
+  background: linear-gradient(#fffefd, #ffe6f0);
+  color: var(--bry);
+  border: 3px solid #fff;
+  box-shadow:
+    0 4px 0 #f0aac6,
+    0 10px 16px rgba(214, 64, 127, 0.22),
+    var(--hi);
+  outline: 2px dashed rgba(236, 90, 147, 0.5);
+  outline-offset: -7px;
+}
+#room#room .tg .nm {
+  outline-offset: -5px;
+}
+#room#room :is(#snd, #pauseBtn, #emoBtn) {
+  background: linear-gradient(#fffefd, #ffd9e8);
+  color: #d6407f;
+  border: 3px solid #fff;
+  box-shadow:
+    0 4px 0 #f0aac6,
+    0 8px 14px rgba(214, 64, 127, 0.25),
+    var(--hi);
+}
+#room#room #timer {
+  background: linear-gradient(#fffefd, #d9f7ef);
+  outline-color: rgba(58, 168, 150, 0.55);
+  color: #1f6e60;
+}
+#room#room #timer[data-low="true"] {
+  background: linear-gradient(#ffeef0, #ffc4cc);
+  color: #d6335c;
+  outline-color: #e8438a;
+}
+#room#room #theme .tcard {
+  border: 4px solid #fff;
+  box-shadow:
+    0 0 0 3px #ff7fae,
+    0 7px 0 3px #e8438a,
+    0 14px 24px rgba(214, 64, 127, 0.4);
+}
+#room#room #theme b {
+  background: linear-gradient(#ff9cc8, #e8438a);
+  box-shadow:
+    0 3px 0 #a8305f,
+    var(--hi);
+}
+#room#room .tg .lv {
+  background: linear-gradient(#8a4a6e, #5b2a45);
+  color: #fff3f8;
+}
+#room#room .tg.turn .nm {
+  background: linear-gradient(#fff7c8, #ffe08a);
+  box-shadow:
+    0 0 0 3px #ff7fae,
+    0 0 20px #ff7fae,
+    0 4px 0 #f0aac6;
+}
+#room#room #bar button {
+  border: 3px solid #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+#room#room #playBtn {
+  background: linear-gradient(#9af0dc, #3fb8a3);
+  box-shadow:
+    0 5px 0 #25796c,
+    0 12px 18px rgba(37, 121, 108, 0.35),
+    var(--hi);
+}
+#room#room #liarBtn {
+  background: linear-gradient(#ff9cc8, #e8438a);
+  box-shadow:
+    0 5px 0 #a8305f,
+    0 12px 18px rgba(168, 48, 95, 0.4),
+    var(--hi);
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+#room#room #bar button:disabled {
+  background: linear-gradient(#f1e6ea, #d6c5cc);
+  box-shadow:
+    0 5px 0 #b59e94,
+    var(--hi);
+  color: #a78d86;
+  text-shadow: none;
+}
+#room#room #bar button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #a8305f;
+}
+#room#room #wireBtns button {
+  box-shadow:
+    0 4px 0 rgba(60, 20, 40, 0.4),
+    var(--hi);
+}
+#room#room #yourTurn span {
+  background: linear-gradient(#ff9cc8, #e8438a);
+  box-shadow:
+    0 7px 0 #a8305f,
+    0 0 34px #ff7fae,
+    var(--hi);
+}
+#room#room .ov {
+  background: rgba(90, 30, 70, 0.5);
+}
+#room#room .ov .box {
+  background: linear-gradient(#fffefd, #ffe9f2);
+  border: 4px solid #fff;
+  color: var(--bry);
+  outline: 2px dashed rgba(236, 90, 147, 0.5);
+  outline-offset: -10px;
+  box-shadow:
+    0 8px 0 #f0aac6,
+    0 22px 40px rgba(90, 20, 60, 0.4);
+}
+#room#room .ov h2 {
+  color: #e8438a;
+  text-shadow:
+    0 3px 0 #fff,
+    0 5px 0 rgba(168, 48, 95, 0.25);
+}
+#room#room .ov button {
+  box-shadow:
+    0 5px 0 var(--sh, #a8305f),
+    var(--hi);
+}
+#room#room .ov .go {
+  --sh: #25796c;
+  background: linear-gradient(#9af0dc, #3fb8a3);
+}
+#room#room .ov .alt {
+  --sh: #a8305f;
+}
+#room#room .ov .soft {
+  --sh: #b59e94;
+  color: var(--bry);
+}
+#room#room .ov .prow button {
+  box-shadow: 0 3px 0 #e3b6a6;
+}
+/* loader: same candy, soft stage */
+.ld-title {
+  text-shadow:
+    0 3px 0 #ff4fa3,
+    0 6px 0 #c2307a,
+    0 10px 14px rgba(120, 20, 70, 0.35);
+}
+.ld-track {
+  border-color: #fff;
+  box-shadow: 0 3px 0 #f0aac6;
+  background: #ffe3ee;
+}
+.ld-fill {
+  background: linear-gradient(90deg, #ff9cc8, #ffe08a);
+}
+.ld-pct {
+  color: #d6407f;
+}
+/* menu polish */
+#mainMenu :is(#mmPlay, #hGo, #jGo, #hc, #jj, #mmHow, #mmQuit, #hj, #jc, #hb, #jb) {
+  box-shadow:
+    0 12px 0 var(--sh),
+    0 26px 30px rgba(60, 20, 40, 0.22),
+    inset 0 6px 0 rgba(255, 255, 255, 0.6);
+}
+#mainMenu :is(#sHost, #sJoin)::before {
+  outline: 4px dashed rgba(236, 90, 147, 0.5);
+  outline-offset: -26px;
+}
+#mainMenu .sheet2 {
+  outline: 4px dashed rgba(236, 90, 147, 0.5);
+  outline-offset: -22px;
+}
+#mainMenu :is(#sHost, #sJoin)::before {
+  background: #fff3e3 !important;
+}
+#mainMenu :is(#mmPlay, #hGo, #jGo) {
+  background: linear-gradient(#8ff0f2, #2bc3d0);
+  --sh: #16808a;
+}
+#room#room #playBtn {
+  background: linear-gradient(#8ff0f2, #2bc3d0);
+  box-shadow:
+    0 5px 0 #16808a,
+    0 12px 18px rgba(22, 128, 138, 0.35),
+    var(--hi);
+}
+#room#room .ov .go {
+  --sh: #16808a;
+  background: linear-gradient(#8ff0f2, #2bc3d0);
+}
+#room#room #timer {
+  background: linear-gradient(#fffefd, #d4f6f8);
+  outline-color: rgba(43, 195, 208, 0.6);
+  color: #16808a;
+}
+#mainMenu :is(#hGo, #jGo, #hOk) {
+  --sh: #16808a;
+}
+#mainMenu #mmPlay {
+  left: 60px !important;
+  top: 395px !important;
+  width: 495px !important;
+  height: 200px !important;
+}
+#mainMenu #mmHow {
+  left: 60px !important;
+  top: 632px !important;
+  width: 495px !important;
+  height: 125px !important;
+}
+#mainMenu #mmQuit {
+  left: 60px !important;
+  top: 794px !important;
+  width: 495px !important;
+  height: 125px !important;
+}
+#mainMenu :is(#hc, #jc) {
+  left: 60px !important;
+  top: 305px !important;
+  width: 495px !important;
+  height: 190px !important;
+}
+#mainMenu :is(#hj, #jj) {
+  left: 60px !important;
+  top: 535px !important;
+  width: 495px !important;
+  height: 190px !important;
+}
+#mainMenu :is(#hb, #jb) {
+  left: 60px !important;
+  top: 765px !important;
+  width: 495px !important;
+  height: 125px !important;
+}
+#mainMenu #mmSnd {
+  display: none !important;
+}
+
+/* ===== name labels: proporsyonal sa laki ng screen (--tgf galing sa resize() sa game.js) ===== */
+#room#room .tg .nm {
+  font-size: var(--tgf, 13px);
+  padding: 0.22em 0.95em;
+}
+#room#room .tg .lv {
+  font-size: calc(var(--tgf, 12px) * 0.92);
+  padding: 0.1em 0.7em;
+}
+
+/* redundant sa claims feed: itago ang right-side last-play chip */
+#room#room #lastPlay {
+  display: none !important;
+}
+
+/* ===== claims feed: iisang pwesto sa PC at mobile (kaliwa, sa itaas ng emote button).
+   Walang max-height: ang fitClaims() sa game.js ang nagtatanggal ng pinakaluma kapag puno na. ===== */
+#room#room #claims {
+  left: var(--li);
+  right: auto;
+  top: auto;
+  bottom: calc(var(--ib) + 22px);
+  transform: none;
+  max-width: min(280px, 30vw);
+  align-items: flex-start;
+  gap: 5px;
+  z-index: 13;
+  pointer-events: none;
+}
+#room#room #claims .ch {
+  flex: 0 0 auto; /* huwag pisain ang chip */
+  max-width: 100%;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+#room#room #emoRow {
+  z-index: 20; /* nasa ibabaw ng claims kapag bukas */
+}
+@media (max-height: 480px) {
+  #room#room {
+    --ch: 108px;
+  }
+  #room#room #claims {
+    max-width: min(220px, 44vw);
+    gap: 3px;
+  }
+  #room#room #claims .ch {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+}
+@media (max-height: 360px) {
+  /* sobrang baba ng screen: itabi sa HUD para hindi iisa lang ang kasya */
+  #room#room:not(.rot) #claims {
+    left: calc(var(--li) + 96px);
+  }
+}
+#room#room.rot {
+  --ch: 108px;
+}
+#room#room.rot #claims {
+  max-width: min(220px, 40vw); /* vw = maikling gilid kapag naka-rotate */
+}
+
+/* ===== HOST LOBBY: room code ticket + copy invite (on-theme) ===== */
+#mainMenu #sHost .code {
+  top: 398px;
+  height: 84px;
+  padding: 0 18px;
+  gap: 14px;
+  justify-content: center;
+  background: linear-gradient(180deg, #fffdf8, #fff3e3);
+  border: 6px solid #fff;
+  border-radius: 30px;
+  box-shadow:
+    0 8px 0 #e3b6a6,
+    0 18px 26px rgba(60, 20, 40, 0.14);
+}
+#mainMenu #sHost .code .clb {
+  font-size: 24px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #b08d86;
+  text-shadow: 0 2px 0 #fff;
+}
+#mainMenu #sHost .code #hCode {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  letter-spacing: 0;
+  font-size: 0;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+#mainMenu #sHost .code #hCode i {
+  display: block;
+  width: 48px;
+  height: 60px;
+  border-radius: 15px;
+  font: normal 38px/60px "KPL", "Bagel Fat One", system-ui, sans-serif;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(180deg, #8ee7d3, #3aa896);
+  border: 3px solid #fff;
+  box-shadow:
+    0 5px 0 #25796c,
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  text-shadow: 0 2px 0 rgba(0, 60, 50, 0.18);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+#mainMenu #sHost .code #hCode:active i {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #25796c,
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+/* phone landscape: keep code readable */
+@media (max-height: 520px) {
+  #mainMenu #sHost .code {
+    padding: 0 14px;
+    gap: 10px;
+  }
+  #mainMenu #sHost .code .clb {
+    font-size: 26px;
+    letter-spacing: 1px;
+  }
+  #mainMenu #sHost .code #hCode i {
+    width: 52px;
+    height: 64px;
+    font: normal 42px/64px "KPL", "Bagel Fat One", system-ui, sans-serif;
+  }
+}
+
+/* ===== TOAST: consistent across devices (same PC look/placement, scaled) ===== */
+#room #toast{
+  left:50% !important;
+  right:auto !important;
+  top:auto !important;
+  bottom:calc(clamp(96px, 22%, 174px) + env(safe-area-inset-bottom, 0px)) !important;
+  transform:translate(-50%, 10px) !important;
+  width:max-content !important;
+  max-width:min(560px, calc(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important;
+  padding:8px 16px !important;
+  border-radius:999px !important;
+  border:3px solid #fff !important;
+  background:rgba(42,20,50,.92) !important;
+  color:#fff !important;
+  font-family:"Gowun Dodum", system-ui, sans-serif !important;
+  font-size:clamp(12px, 1.6vw, 14px) !important;
+  line-height:1.25 !important;
+  text-align:center !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  box-shadow:0 6px 14px rgba(0,0,0,.22) !important;
+  z-index:120 !important;
+  pointer-events:none !important;
+}
+#room #toast.show{ opacity:1 !important; transform:translate(-50%, 0) !important; }
+
+/* same visual on rotated/forced-landscape layout */
+#room.rot #toast{
+  bottom:calc(clamp(92px, 22%, 168px) + env(safe-area-inset-bottom, 0px)) !important;
+  max-width:min(560px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important;
+}
+
+/* ===== NOTIFICATIONS: same placement/look on PC, phone landscape and rotated phone ===== */
+/* Status banner (#msg): always top-center, scaled to the room, never clipped by the side HUD */
+#room#room #msg{
+  left:50% !important;
+  right:auto !important;
+  top:calc(10px + env(safe-area-inset-top, 0px)) !important;
+  bottom:auto !important;
+  transform:translateX(-50%) !important;
+  width:max-content !important;
+  max-width:min(560px, calc(100% - 2 * (var(--sideL) + 12px) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important;
+  padding:6px 14px !important;
+  border-radius:999px !important;
+  font-family:"Gowun Dodum", system-ui, sans-serif !important;
+  font-size:clamp(11px, min(1.5vw, 2.6vh), 14px) !important;
+  line-height:1.2 !important;
+  text-align:center !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  z-index:30 !important;
+}
+/* Rotated phone: physical top inset becomes the portrait left inset */
+#room#room.rot #msg{
+  top:calc(10px + env(safe-area-inset-left, 0px)) !important;
+  max-width:min(520px, calc(100% - 2 * (var(--sideL) + 8px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))) !important;
+}
+/* Keep the big "Your turn!" cue below the banner instead of on top of it */
+#room#room #yourTurn{
+  top:26% !important;
+}
+#room#room.rot #yourTurn{
+  top:28% !important;
+}
+#room#room #yourTurn span{
+  font-size:clamp(20px, min(3.4vw, 6vh), 40px) !important;
+  padding:2px 18px !important;
+  border-width:3px !important;
+}
+
+/* Transient toast: bottom-center, above cards/wire buttons on every device */
+#room#room #toast{
+  left:50% !important;
+  right:auto !important;
+  top:auto !important;
+  bottom:calc(clamp(112px, 24%, 190px) + env(safe-area-inset-bottom, 0px)) !important;
+  transform:translate(-50%, 10px) !important;
+  width:max-content !important;
+  max-width:min(560px, calc(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important;
+  padding:8px 16px !important;
+  font-size:clamp(11px, min(1.5vw, 2.6vh), 14px) !important;
+  line-height:1.2 !important;
+  z-index:120 !important;
+}
+#room#room #toast.show{
+  opacity:1 !important;
+  transform:translate(-50%, 0) !important;
+}
+#room#room.rot #toast{
+  bottom:calc(clamp(108px, 24%, 184px) + env(safe-area-inset-bottom, 0px)) !important;
+  max-width:min(560px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))) !important;
+}
+
+/* ===== Result modal polish (custom, on-theme) ===== */
+#room#room #resultUI .box.resultBox{
+  position: relative;
+  padding-top: 18px;
+  overflow: visible;
+}
+#room#room .rClose{
+  position:absolute; top:10px; right:10px;
+  width:38px; height:38px; padding:0;
+  display:grid; place-items:center;
+  border-radius:50%;
+  border:3px solid #fff;
+  background: linear-gradient(#fff7fb, #ffd7e8);
+  color:#b04a72;
+  box-shadow: 0 4px 0 #d89ab5, 0 8px 14px rgba(90,20,60,.18);
+  cursor:pointer;
+  z-index:2;
+  text-shadow:none;
+}
+#room#room .rClose svg{ width:18px; height:18px; display:block; }
+#room#room .rClose:active{ transform: translateY(3px); box-shadow: 0 1px 0 #d89ab5; }
+#room#room #resultUI .box.isWin{
+  background: linear-gradient(#fffef9, #ffe6f0 55%, #ffeecf);
+  box-shadow:
+    0 8px 0 #f0aac6,
+    0 0 0 4px rgba(255, 217, 120, .35),
+    0 22px 40px rgba(90, 20, 60, 0.4);
+}
+#room#room #resultUI .box.isWin #rTitle{
+  color:#e24a86;
+}
+#room#room #resultUI #rSub{
+  white-space: pre-line;
+  line-height: 1.45;
+}
+#room#room #resultUI .btns{ margin-top: 4px; }
+/* make the backdrop feel tappable-but-safe; only backdrop/close closes */
+#room#room #resultUI{ cursor: pointer; }
+#room#room #resultUI .box{ cursor: default; }
+
+/* inalis ang claims notifications sa kaliwa */
+#room#room #claims {
+  display: none !important;
+}
+
+/* ===== RESULT CARD: iisang hitsura sa lahat ng device, text lang ===== */
+#room#room #resultUI .box.resultBox,
+#room#room.rot #resultUI .box.resultBox{
+  width:360px !important; max-width:calc(100% - 24px) !important;
+  padding:20px 22px 18px !important; box-sizing:border-box; text-align:center;
+  border:6px solid #fff; border-radius:30px;
+  background:linear-gradient(#fffdfb,#ffe6f1);
+  box-shadow:0 8px 0 #f0aac6,0 22px 40px rgba(90,20,60,.4);
+}
+#room#room #resultUI #rTag{
+  display:inline-block; padding:4px 16px; border-radius:99px;
+  background:linear-gradient(#ff82b4,#e24a86); box-shadow:0 3px 0 #b8346a;
+  color:#fff; font:700 11px/1.4 "Comfortaa",system-ui,sans-serif;
+  letter-spacing:3px; text-transform:uppercase;
+}
+#room#room #resultUI #rTitle{
+  margin:10px 0 2px !important; color:#e24a86;
+  font:400 30px/1.15 "KPL","Bagel Fat One",system-ui,sans-serif !important;
+  text-shadow:0 3px 0 #ffd0e2; overflow-wrap:anywhere;
+}
+#room#room #resultUI #rSub{ margin:0 0 10px !important; font-size:13px !important; color:#8a5670; }
+#room#room #rStats{ display:flex; gap:8px; margin-bottom:14px; }
+#room#room #rStats span{
+  flex:1; padding:6px 4px; border-radius:14px; background:#fff;
+  border:2px dashed #f4b6d0; color:#5a2546;
+}
+#room#room #rStats small{ display:block; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:#b07a94; }
+#room#room #rStats b{ font-size:15px; }
+#room#room #resultUI .btns{ display:flex !important; flex-direction:row !important; gap:10px !important; margin:0 !important; }
+#room#room #resultUI .btns button{ flex:1; min-width:0 !important; width:auto !important; margin:0 !important; height:44px !important; font-size:15px !important; }
