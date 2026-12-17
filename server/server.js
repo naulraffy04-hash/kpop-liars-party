@@ -3,8 +3,8 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const { WebSocketServer } = require("ws");
 const PORT = process.env.PORT || 8080, ROOT = path.join(__dirname, "..");
 const IDOLS = ["star", "sun", "heart", "moon", "bolt"];
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp" };
-const PROTO = 8; /* dapat kapareho ng client (online.js). Kapag magkaiba, hindi sila magkakasama sa isang room para walang desync */
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg" };
+const PROTO = 9; /* dapat kapareho ng client (online.js). Kapag magkaiba, hindi sila magkakasama sa isang room para walang desync */
 const TURN_MS = 20000, GRACE = 3000, DROP_MS = 60000;
 const AWAY_GRACE = 6000, AWAY_LONG = 30000; /* nag-ALT+TAB / nag-home: 6s muna bago auto-play ang turn niya (30s+ na wala: 1.2s na lang). Hindi na hinihintay ang ack niya kaya hindi napapahinto ang iba */
 const awayDelay = (h) => (h && h.away && Date.now() - h.awayAt > AWAY_LONG ? 1200 : AWAY_GRACE);
@@ -72,7 +72,7 @@ function playerLeft(r, p) {
   const ab = stay(g).length <= 1;
   all(r, { t: "gone", seat: seatOf(g, p), clearLast, abort: ab, ...counts(g) });
   if (ab) { g.abort = true; if (r.pending) r.pending.abort(); if (r.cutWait) r.cutWait.abort(); } /* panalo agad ang natira */
-  else { if (r.pending && r.pending.p === p) r.pending.go(true); if (r.cutWait && r.cutWait.p === p) r.cutWait.go(true); }
+  else { if (r.pending && r.pending.p === p) r.pending.go(true); if (r.cutWait && r.cutWait.p === p) r.cutWait.go(true); if (r.tgtWait && r.tgtWait.p === p) r.tgtWait.got(null); }
 }
 
 /* ---------- GAME RULES (parehong-pareho sa client) ---------- */
@@ -80,6 +80,29 @@ const alive = (g) => g.P.filter((p) => !p.dead);
 const stay = (g) => alive(g).filter((p) => !p.leaving);
 const holders = (g) => alive(g).filter((p) => p.hand.length > 0);
 const mustLiar = (g, p) => !!(g.last && !g.first && p.hand.length > 0 && holders(g).length === 1 && holders(g)[0] === p && g.last.p !== p);
+/* ---------- SPECIAL CARDS ---------- */
+const SP_ALL = ["poison", "defier", "silencio", "deadend", "deception", "resurrection"];
+function assignSpecials(g) {
+  const np = g.P.length, total = np === 2 ? 2 : (Math.random() < 0.5 ? 2 : 3);
+  const forced = (process.env.KPL_FORCE_SP || "").split(",").filter((x) => SP_ALL.includes(x)); /* para sa test lang */
+  const pool = forced.length ? forced.slice(0, np === 2 ? 2 : 3) : shuf(SP_ALL.slice()).slice(0, total);
+  g.deReady = pool.includes("deadend"); /* Dead End: hindi binibigay sa simula; lalabas mula Round 3 */
+  g.spRound = false; g.forceT = null;
+  g.P.forEach((p) => { p.sp = null; p.spGot = false; p.sil = 0; p.dgI = -1; p.pzI = -1; p.nlo = null; });
+  const ps = shuf(g.P.slice());
+  pool.filter((t) => t !== "deadend").forEach((t, i) => { if (ps[i]) { ps[i].sp = t; ps[i].spGot = true; } });
+}
+/* nabawasan ang hand (naglaro / naibigay): isaayos ang index ng poison at disguise */
+function dropIdx(p, idxs) {
+  const rm = new Set(idxs), out = { pz: false, dg: false };
+  const adj = (i) => i - idxs.filter((x) => x < i).length;
+  if (p.pzI >= 0) { if (rm.has(p.pzI)) { out.pz = true; p.pzI = -1; } else p.pzI = adj(p.pzI); }
+  if (p.dgI >= 0) { if (rm.has(p.dgI)) { out.dg = true; p.dgI = -1; } else p.dgI = adj(p.dgI); }
+  return out;
+}
+const protectedLast = (g) => !!(g.last && g.last.prot && g.last.p.hand.length >= 4); /* Silencio: tapos agad kapag 3 o mas kaunti na ang baraha */
+const canLiar = (g, p) => !!(g.last && !g.first) && (mustLiar(g, p) || (!protectedLast(g) && !(p.nlo && p.nlo === g.last.p)));
+const mineOf = (r, g, h) => { const q = g.P.find((x) => x.h === h); return q ? { hand: q.hand, wires: q.wires, sp: q.sp, pz: q.pzI, dg: q.dgI } : {}; };
 function nextAlive(g, from) { const N = g.P.length, i = g.P.indexOf(from); for (let k = 1; k <= N; k++) { const q = g.P[(i + k) % N]; if (!q.dead) return q; } return null; }
 function finalizeLeavers(g) { g.P.forEach((p) => { if (p.leaving && !p.dead) { p.dead = true; p.hand = []; } }); }
 /* SET ng mga larawan ng 5 idol (index sa PICS ng client). Server ang pumipili para PAREHO ang itsura ng baraha sa lahat ng device. */
@@ -94,22 +117,72 @@ function pickSet(g) {
 }
 function dealHands(g) {
   pickSet(g);
-  const al = alive(g), t = pick(IDOLS), others = IDOLS.filter((k) => k !== t), size = Math.max(50, al.length * 8), deck = [];
+  const al = alive(g), t = g.forceT && IDOLS.includes(g.forceT) ? g.forceT : pick(IDOLS), others = IDOLS.filter((k) => k !== t), size = Math.max(50, al.length * 8), deck = [];
   for (let i = 0; i < 25; i++) deck.push(t);
   for (let i = 0; i < size - 25; i++) deck.push(others[i % others.length]);
-  shuf(deck); g.target = t; g.P.forEach((p) => (p.hand = []));
+  shuf(deck); g.forceT = null; g.target = t; g.P.forEach((p) => (p.hand = []));
   al.forEach((p) => (p.hand = deck.splice(0, 8)));
 }
 function autoAct(g, p) { /* AFK / nawalan ng net / aalis na: kapareho ng autoAct ng client */
-  if (g.last && !g.first && (mustLiar(g, p) || g.last.p.hand.length === 0)) return { type: "liar" };
-  if (p.hand.length) return { type: "play", idx: [Math.floor(Math.random() * p.hand.length)] };
+  if (canLiar(g, p) && (mustLiar(g, p) || g.last.p.hand.length === 0)) return { type: "liar" };
+  if (p.hand.length) { const i = Math.floor(Math.random() * p.hand.length); return { type: "play", idx: p.pzI >= 0 && p.pzI !== i ? [i, p.pzI].sort((a, b) => a - b) : [i] }; } /* kasama dapat ang poison card */
   return { type: "liar" };
 }
 function valid(g, p, a) {
   if (!a) return false;
-  if (a.type === "liar") return !!(g.last && !g.first);
+  if (a.type === "liar") return canLiar(g, p);
   if (a.type !== "play" || !Array.isArray(a.idx) || mustLiar(g, p)) return false;
-  const s = new Set(a.idx); return s.size === a.idx.length && s.size >= 1 && s.size <= 3 && a.idx.every((i) => Number.isInteger(i) && i >= 0 && i < p.hand.length);
+  const s = new Set(a.idx); return s.size === a.idx.length && s.size >= 1 && s.size <= 3 && a.idx.every((i) => Number.isInteger(i) && i >= 0 && i < p.hand.length) && (p.pzI < 0 || s.has(p.pzI));
+}
+
+/* Death Defier: ginamit na (nawala ang card), 1 wire ang natira, at ang player ang pipili ng bagong Target Idol */
+async function doDefy(r, g, loser) {
+  loser.sp = null; loser.dead = false;
+  await step(r, (h) => ({ t: "defy", seat: seatOf(g, loser), ...counts(g), pick: h === loser.h }), 12000);
+  const k = await askTarget(r, g, loser);
+  g.forceT = k;
+}
+function askTarget(r, g, p) {
+  return new Promise((res) => {
+    let done = false, t1;
+    const fin = (k) => { if (done) return; done = true; clearTimeout(t1); r.tgtWait = null; res(IDOLS.includes(k) ? k : pick(IDOLS)); };
+    r.tgtWait = { p, got: fin };
+    if (!(p.h && p.h.conn && !p.leaving) || g.abort) return fin(null);
+    t1 = setTimeout(() => fin(null), 12000);
+    send(p.h.ws, { t: "pickT", ms: 12000 });
+  });
+}
+/* ibang special cards: ginagamit sa sariling turn bago maglaro. Death Defier at Dead End ay kusa. */
+function useSp(r, g, p, m) {
+  if (!p.sp || g.spRound || p.dead || p.leaving || !["poison", "silencio", "deception", "resurrection"].includes(p.sp)) return;
+  const t = p.sp, hand = p.hand, isBad = (i) => Number.isInteger(i) && i >= 0 && i < hand.length && hand[i] !== g.target;
+  let to = -1, n = 0;
+  if (t === "poison") {
+    const v = g.P[m.to];
+    if (!v || v === p || v.dead || v.leaving || v.pzI >= 0 || hand.length < 2 || !isBad(m.card) || p.dgI === m.card) return; /* hindi puwede sa huling baraha */
+    const card = hand[m.card]; dropIdx(p, [m.card]); hand.splice(m.card, 1);
+    v.hand.push(card); v.pzI = v.hand.length - 1; to = m.to;
+  } else if (t === "silencio") {
+    if (hand.length < 4) return;
+    p.sil = 2;
+  } else if (t === "deception") {
+    if (p.dgI >= 0 || !isBad(m.card) || p.pzI === m.card) return;
+    p.dgI = m.card;
+  } else if (t === "resurrection") {
+    if (g.P.length === 2) { /* 2-player: +1 wire (hanggang 5) */
+      if (p.wires.length >= 5) return;
+      p.wires.splice(Math.floor(Math.random() * (p.wires.length + 1)), 0, "S");
+    } else {
+      const dead = g.P.map((q, i) => ({ q, i })).filter((x) => x.q.dead && !x.q.leaving);
+      if (!dead.length) return;
+      const pk = dead.find((x) => x.i === m.to) || pick(dead), v = pk.q; to = pk.i;
+      const others = IDOLS.filter((k) => k !== g.target); n = hand.length;
+      v.dead = false; v.leaving = false; v.wires = ["L"]; v.sp = null; v.spGot = true; v.sil = 0; v.pzI = -1; v.dgI = -1; v.nlo = p;
+      v.hand = Array.from({ length: n }, () => (Math.random() < 0.5 ? g.target : pick(others))); /* kapareho ng dami ng baraha mo */
+    }
+  }
+  p.sp = null; g.spRound = true;
+  all(r, (h) => ({ t: "sp", k: t, seat: seatOf(g, p), to, ...counts(g), ...mineOf(r, g, h) }));
 }
 
 /* ---------- FLOW ---------- */
@@ -120,7 +193,9 @@ async function barrier(r, s, ms) {
   while (Date.now() < end && !r.dead && !(r.g && r.g.abort)) { if (r.humans.every((h) => !h.conn || h.away || h.acked >= s)) return; /* away (nasa ibang tab) = hindi hinihintay, para hindi huminto ang buong mesa */ await sleep(80); }
 }
 const seatOf = (g, p) => g.P.indexOf(p);
-const counts = (g) => ({ nc: g.P.map((p) => p.hand.length), nw: g.P.map((p) => p.wires.length), nd: g.P.map((p) => !!p.dead) });
+const counts = (g) => { g.P.forEach((p) => { if (p.dead) p.sp = null; }); /* patay na: tanggal ang hindi nagamit na special */
+  return { nc: g.P.map((p) => p.hand.length), nw: g.P.map((p) => p.wires.length), nd: g.P.map((p) => !!p.dead),
+    ns: g.P.map((p) => !!p.sp), sl: g.P.map((p) => p.sil > 0 && p.hand.length >= 4) }; };
 const seatsInfo = (g) => g.P.map((p) => ({ name: p.name, kind: p.kind }));
 
 async function startGame(r) {
@@ -138,23 +213,35 @@ async function startGame(r) {
   shuf(P); /* random ang upuan */
   const g = (r.g = { np: r.np, q: [], set: [], P, T: 0, target: null, last: null, first: true, noLoss: 0, round: 1, over: false });
   P.forEach((p) => { p.dead = false; p.leaving = false; p.wires = shuf(["L", "S", "S", "S", "S"]); p.hand = []; });
+  assignSpecials(g);
   dealHands(g);
   const starter = pick(alive(g)); g.T = seatOf(g, starter);
   hs.forEach((h) => (h.acked = 0)); r.seq = 0;
-  await step(r, (h, s) => { const p = g.P.find((q) => q.h === h); return { t: "start", s, you: seatOf(g, p), seats: seatsInfo(g), hand: p.hand, wires: p.wires, target: g.target, set: g.set, starter: g.T }; }, 90000);
+  await step(r, (h, s) => { const p = g.P.find((q) => q.h === h); return { t: "start", s, you: seatOf(g, p), seats: seatsInfo(g), hand: p.hand, wires: p.wires, target: g.target, set: g.set, starter: g.T, sp: p.sp, ...counts(g) }; }, 90000);
   try { await loop(r, g); } catch (e) { console.error("game error", e); }
   g.over = true; r.running = false; r.humans.forEach((x) => (x.ready = false)); lobby(r); /* bagong lobby pagkatapos ng laro: lahat unready ulit */
 }
 async function newRound(r, g, starter) {
   finalizeLeavers(g);
   if (alive(g).length <= 1) return;
-  g.round++; g.last = null; g.first = true; let sudden = false;
+  g.round++; g.last = null; g.first = true; g.spRound = false; let sudden = false;
+  g.P.forEach((p) => { p.sil = 0; p.dgI = -1; p.pzI = -1; p.nlo = null; });
   if (g.noLoss >= 3) { sudden = true; g.noLoss = 0;
     alive(g).forEach((p) => { if (p.wires.length > 1) { const ss = p.wires.map((w, i) => (w === "S" ? i : -1)).filter((i) => i >= 0); if (ss.length) p.wires.splice(pick(ss), 1); } }); }
   dealHands(g);
   const s = !starter.dead ? starter : nextAlive(g, starter); g.T = seatOf(g, s);
   await step(r, (h, sq) => { const p = g.P.find((q) => q.h === h); return { t: "round", s: sq, round: g.round, starter: g.T, target: g.target, set: g.set, sudden,
-    hand: p ? p.hand : [], wires: p ? p.wires : [], ...counts(g) }; }, 70000);
+    hand: p ? p.hand : [], wires: p ? p.wires : [], sp: p ? p.sp : null, ...counts(g) }; }, 70000);
+  /* DEAD END: mula Round 3, random, tatama sa player na hindi pa nakatanggap ng special card. May babala muna, hindi napipigilan ng Death Defier. */
+  if (g.deReady && g.round >= 3 && !g.abort && Math.random() < (+process.env.KPL_DE_P || 0.45)) {
+    const cand = alive(g).filter((p) => !p.spGot && !p.leaving);
+    if (cand.length && alive(g).length > 1) {
+      const v = pick(cand); g.deReady = false; v.spGot = true;
+      await step(r, { t: "deadend", seat: seatOf(g, v) }, 20000);
+      v.dead = true; v.hand = []; v.sp = null; v.wires = [];
+      if (g.P[g.T] === v) { const nx = nextAlive(g, v); if (nx) g.T = seatOf(g, nx); }
+    }
+  }
 }
 function waitCut(r, p) { /* hintayin ang pagpili ng wire (o auto kapag AFK / nawalan ng net / umalis / nasa ibang tab) */
   return new Promise((res) => {
@@ -189,26 +276,34 @@ async function loop(r, g) {
     if (g.abort) break;
     if (a.type === "skip") { g.T = (g.T + 1) % g.P.length; continue; } /* umalis ang player na ito */
     if (a.type === "play") {
-      const cards = a.idx.map((i) => p.hand[i]); p.hand = p.hand.filter((_, i) => !a.idx.includes(i));
-      g.last = { p, cards }; g.first = false;
-      await step(r, (h) => ({ t: "play", seat: g.T, n: cards.length, ...(p.h === h ? { idx: a.idx } : {}) }), 9000);
+      const cards = a.idx.map((i) => p.hand[i]), dgPos = p.dgI >= 0 ? a.idx.indexOf(p.dgI) : -1;
+      dropIdx(p, a.idx); p.hand = p.hand.filter((_, i) => !a.idx.includes(i));
+      const prot = p.sil > 0; if (prot) p.sil--; /* Silencio: 2 turns */
+      g.last = { p, cards, dg: dgPos, prot }; g.first = false;
+      await step(r, (h) => ({ t: "play", seat: g.T, n: cards.length, prot: protectedLast(g), ...counts(g), ...(p.h === h ? { idx: a.idx, pz: p.pzI, dg: p.dgI } : {}) }), 9000);
       g.T = (g.T + 1) % g.P.length;
     } else {
-      const L = g.last, tgt = L.p, lie = L.cards.some((c) => c !== g.target), sure = lie && !tgt.hand.length, loser = lie ? tgt : p;
-      g.last = null;
-      const base = { t: "liar", acc: seatOf(g, p), cards: L.cards, loser: seatOf(g, loser), sure };
-      if (sure) { /* walang wire-cut: siguradong sabog */
+      const L = g.last, tgt = L.p, cards = L.cards.map((c, i) => (L.dg === i ? g.target : c)); /* Grand Deception: nakikita ng lahat na Target Idol */
+      const lie = cards.some((c) => c !== g.target), sure = lie && !tgt.hand.length, loser = lie ? tgt : p;
+      g.last = null; let defied = false;
+      const base = { t: "liar", acc: seatOf(g, p), cards, loser: seatOf(g, loser), sure, dg: L.dg };
+      if (sure && loser.sp === "defier") { /* Death Defier: nakaligtas kahit siguradong sabog */
+        defied = true; loser.wires = ["L"];
+        await step(r, { ...base, left: 1, dead: false, defy: true, ...counts(g) }, 50000);
+      } else if (sure) { /* walang wire-cut: siguradong sabog */
         loser.dead = true;
-        await step(r, { ...base, left: loser.wires.length, dead: true }, 50000);
+        await step(r, { ...base, left: loser.wires.length, dead: true, ...counts(g) }, 50000);
       } else {
         /* ipakita muna ang reveal sa lahat; HINTAYIN ang mismong pagpili ng wire ng may-ari ng bomba, saka ibunyag ang resulta sa LAHAT nang sabay */
         all(r, base);
         await waitCut(r, loser);
         const gone = loser.dead; /* umalis habang naghihintay */
         const wire = gone ? "L" : g.abort ? "S" : loser.wires.shift(); /* kapag natapos na ang laro (umalis ang kalaban) ligtas ang natira */
-        if (wire === "L") loser.dead = true;
-        await step(r, { t: "cut", seat: seatOf(g, loser), wire, left: loser.wires.length, dead: !!loser.dead, gone }, 50000);
+        if (wire === "L" && !gone && loser.sp === "defier") { defied = true; loser.wires = ["L"]; } /* Death Defier: 1 wire na lang ang natira */
+        else if (wire === "L") loser.dead = true;
+        await step(r, { t: "cut", seat: seatOf(g, loser), wire, left: loser.wires.length, dead: !!loser.dead, gone, defy: defied, ...counts(g) }, 50000);
       }
+      if (defied && !g.abort) await doDefy(r, g, loser);
       if (!loser.dead && lie) g.noLoss++; else g.noLoss = 0;
       if (g.abort || stay(g).length <= 1 || alive(g).length <= 1) break;
       await newRound(r, g, loser);
@@ -226,7 +321,9 @@ function sendSnap(r, h, ws) {
   h.acked = r.seq; /* ang mga event na lumipas na ay nasa snapshot na: huwag na silang hintayin */
   send(ws, { t: "snap", you: seatOf(g, p), seats: seatsInfo(g), hand: p.hand, wires: p.wires, target: g.target, set: g.set, round: g.round, noLoss: g.noLoss,
     T: g.T, last: g.last ? { seat: seatOf(g, g.last.p), n: g.last.cards.length } : null, first: g.first, s: r.seq,
-    cut: r.cutWait ? seatOf(g, r.cutWait.p) : -1, /* may bomba na hinihintay ang wire-cut */ ...counts(g) });
+    cut: r.cutWait ? seatOf(g, r.cutWait.p) : -1, /* may bomba na hinihintay ang wire-cut */ ...counts(g), sp: p.sp, pz: p.pzI, dg: p.dgI,
+    nlo: p.nlo ? seatOf(g, p.nlo) : -1, prot: protectedLast(g), spr: !!g.spRound });
+  if (r.tgtWait && r.tgtWait.p === p) send(ws, { t: "pickT", ms: 8000 });
   if (r.pending) send(ws, { t: "turn", seat: seatOf(g, r.pending.p), ms: TURN_MS, dl: r.pending.dl });
 }
 
@@ -267,6 +364,8 @@ wss.on("connection", (ws) => {
         if (r.pending && r.pending.p.h === h) r.pending.away(); if (r.cutWait && r.cutWait.p.h === h) r.cutWait.away(); break;
       case "back": h.away = false; if (r.pending && r.pending.p.h === h) r.pending.back(); if (r.cutWait && r.cutWait.p.h === h) r.cutWait.back(); break;
       case "sync": h.away = false; if (r.pending && r.pending.p.h === h) r.pending.back(); if (r.cutWait && r.cutWait.p.h === h) r.cutWait.back(); sendSnap(r, h, ws); break;
+      case "sp": if (r.pending && r.pending.p.h === h && r.g) useSp(r, r.g, r.pending.p, m); break;
+      case "tgt": if (r.tgtWait && r.tgtWait.p.h === h) r.tgtWait.got(m.k); break;
       case "act": if (r.pending && r.pending.p.h === h) r.pending.act({ type: m.type, idx: m.idx }); break;
       case "emote": if (r.g) { const p = r.g.P.find((q) => q.h === h); if (p) all(r, { t: "emote", seat: seatOf(r.g, p), ch: String(m.ch || "").slice(0, 4) }); } break;
       case "chat": {
