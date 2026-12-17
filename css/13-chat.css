@@ -41,3 +41,8 @@
   #chatBox.typing #chatLog { height: 56px; }
   #chatBox.typing #chatQuick { display: none; }
 }
+/* kasabay ng ibang HUD: nakatago ang chat habang may intro ng mesa (upuan, bomba, ikot ng Target), tapos fade-in */
+#chatBtn { transition: opacity 0.35s ease, visibility 0s linear 0s; }
+#room.intro #chatBtn, #room.intro #chatBox {
+  opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: none !important;
+}
