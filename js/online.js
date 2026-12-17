@@ -9,7 +9,7 @@
   if (typeof startGame !== "function" || !$("mainMenu") || !$("hGo")) return;
   var URL_ = window.KPL_SERVER || (location.protocol === "https:" ? "wss://" + location.host : location.protocol === "http:" ? "ws://" + location.host : "ws://localhost:8080");
   var O = (window.ONL = { ws: null, active: false, inRoom: false, host: false, code: "", token: "", you: 0, seats: [], q: [], waiter: null, deal: null, start: null, rt: -1, players: [], tries: 0, pend: null, joining: "" });
-  var PROTO = 8; /* dapat kapareho ng server */
+  var PROTO = 9; /* dapat kapareho ng server */
   var NAMES0 = PEOPLE.map(function (p) { return p[0]; });
   var onPage = function (id) { return $(id).classList.contains("on"); };
 
@@ -120,6 +120,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden && O.inRoom && !O.ws) connect(); });
   window.addEventListener("online", function () { if (O.inRoom && !O.ws) connect(); else if (O.active) requestSync(); });
 
+  var SPA = function () { return (window.KPL_SP && window.KPL_SP.api) || null; };
   function onMsg(m) {
     /* natapos na ang laro dahil umalis ang kalaban: huwag hayaang sumabog ang natirang player habang pumuputol pa ng wire */
     if (m.t === "gone" && m.abort && O.active && typeof me !== "undefined" && me.wires && me.wires.length) me.wires[0] = "S";
@@ -159,6 +160,7 @@
       case "chat": if (window.KPL_CHAT) window.KPL_CHAT.add(m.name, m.text, m.you); return;
       case "snap": showChat(); clearTimeout(syncT); return onSnap(m);
       case "nosnap": clearTimeout(syncT); return;
+      case "pickT": if (SPA()) SPA().pickTarget(m.ms); return; /* Death Defier: pumili ng bagong Target */
       case "emote": if (O.active && m.seat !== O.you) { var p = G.P[loc(m.seat)]; if (p && !p.dead) emote(p, m.ch); } return;
     }
     if (O.active) { O.q.push(m); wake(); }
@@ -282,6 +284,7 @@
   function onStart(m) {
     O.q = []; O.waiter = null; O.start = m; O.deal = { hand: m.hand, wires: m.wires, target: m.target, set: m.set, nc: null };
     O.starter = m.starter; O.active = true; O.startMsg = m; applySeats(m);
+    if (window.KPL_SP) { KPL_SP.mine = m.sp || null; KPL_SP.pz = KPL_SP.dg = KPL_SP.nlo = -1; KPL_SP.used = false; }
     if ($("pRow")) $("pRow").style.display = "none"; /* walang pagpapalit ng bilang ng players sa online */
     if (window.__inMenu) origGo.call($("hGo")); /* 3-2-1 → begin() → build() + startGame() */
     else { $("resultUI").classList.remove("show"); PAUSED = false; turn = 0; build(); startGame(); }
@@ -384,11 +387,13 @@
     O.rt = rt;
     if (!resume) {
       ack(O.startMsg);
+      if (SPA()) SPA().reset(O.startMsg);
       await newRound(G.P[loc(O.starter)]); chk();
       G.T = loc(O.starter);
     }
     while (!G.over) {
       var ev = chk(await next()); chk();
+      if (ev.ns && SPA()) SPA().meta(ev);
       switch (ev.t) {
         case "turn": {
           G.T = loc(ev.seat); setTurn();
@@ -401,14 +406,18 @@
           var pl = G.P[loc(ev.seat)];
           if (pl.isMe) { G.myRes = null; G.myTurn = false; updBtns(); }
           var idx = ev.idx || Array.from({ length: ev.n }, function (_, i) { return i; });
-          await doPlay(pl, idx); chk(); ack(ev); break;
+          await doPlay(pl, idx); chk(); if (SPA()) SPA().play(ev); ack(ev); break;
         }
         case "liar": {
           G.myRes = null; G.myTurn = false; updBtns();
           var acc = G.P[loc(ev.acc)], ls = G.P[loc(ev.loser)];
           G.last.cards = ev.cards.slice();
           if (typeof last !== "undefined" && last) last.faces = ev.cards.slice();
-          await resolveLiar(acc); chk(); ack(ev); break;
+          if (SPA()) SPA().liar(ev);
+          await resolveLiar(acc); chk(); if (SPA()) SPA().liarDone(); ack(ev); break;
+        }
+        case "sp": case "defy": case "deadend": { /* special cards */
+          if (SPA()) await SPA().event(ev); chk(); ack(ev); break;
         }
         case "gone": { /* may tuluyang umalis: tanggal agad sa mesa, tuloy ang laro */
           var gp = G.P[loc(ev.seat)];
@@ -432,6 +441,7 @@
         case "round": {
           O.deal = ev; markGone(ev.nd); G.noLoss = ev.sudden ? 3 : Math.min(G.noLoss, 2); G.last = null;
           await newRound(G.P[loc(ev.starter)]); chk();
+          if (SPA()) SPA().round(ev);
           G.T = loc(ev.starter); ack(ev); break;
         }
         case "over": markGone(ev.nd); finishGame(); return;
@@ -453,6 +463,7 @@
     hand = m.hand.slice(); me.wires = m.wires.slice(); if (me.dead) orbit();
     Q("#handWrap").style.display = ""; Q("#bar").style.display = "";
     renderHand(); G.P.forEach(function (p) { if (!p.isMe) syncFan(p); }); updAll();
+    if (SPA()) SPA().snap(m);
     if (m.last) { var lp = G.P[loc(m.last.seat)], fk = new Array(m.last.n).fill(IDOLS[0]);
       G.last = { p: lp, cards: fk.slice() }; G.first = false; await layCards(lp.isMe ? "me" : lp, fk); }
     G.T = loc(m.T); setTurn();
