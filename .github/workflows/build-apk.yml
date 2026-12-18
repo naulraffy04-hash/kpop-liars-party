@@ -42,10 +42,8 @@ jobs:
           fi
           grep -n "screenOrientation" android/app/src/main/AndroidManifest.xml || true
 
-      - name: Generate app icons
-        run: |
-          npm install --no-save @capacitor/assets@3
-          npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#efb4d2' --iconBackgroundColorDark '#efb4d2'
+      - name: Set app icon (exact picture, no adaptive layers)
+        run: node scripts/set-android-icon.js
 
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
