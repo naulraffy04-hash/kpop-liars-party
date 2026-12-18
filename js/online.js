@@ -43,6 +43,7 @@
       el.classList.toggle("show", !!O.inRoom);
     });
     $("hGo").classList.toggle("allReady", !!(O.inRoom && O.host && all));
+    $("hGo").classList.toggle("notReady", !!(O.inRoom && O.host && guests.length > 0 && !all));
   }
   function myName() { return ($("pName") && $("pName").value) || ""; }
 
@@ -139,6 +140,7 @@
         if (m.code === "ver") { O.joining = ""; leaveRoom(); try { alert("Please update the game to the latest version (reinstall the APK or reload the page)."); } catch (_) {} return; }
         if (m.gone) { var was = O.active; endOnline(); forget(); net(false); if (was && typeof window.goMenu === "function") window.goMenu(); return; }
         O.joining = "";
+        if (m.code === "notready") { blink(Q("#sHost .rdyStat")); return; }
         if (m.code === "join") shakeBoxes(); else blink(Q("#sHost .code"));
         return;
       case "lobby": {
@@ -233,7 +235,14 @@
   });
   var origGo = $("hGo").onclick;
   $("hGo").onclick = function () { /* Start (host) */
-    if (O.inRoom) { if (O.host) send({ t: "start" }); return; }
+    if (O.inRoom) {
+      if (O.host) {
+        var gs = (O.players || []).filter(function (p) { return !p.host; });
+        if (gs.length && gs.some(function (p) { return !p.ready; })) { blink(Q("#sHost .rdyStat")); return; } /* may hindi pa ready: huwag magsimula */
+        send({ t: "start" });
+      }
+      return;
+    }
     blink(Q("#sHost .code"));
   };
   var origJGo = $("jGo").onclick;
