@@ -355,7 +355,10 @@ wss.on("connection", (ws) => {
     switch (m.t) {
       case "prof": if (!r.running) { h.kind = freeKind(r, m.kind, h); h.name = clean(m.name) || CHAR_NAME[h.kind]; lobby(r); } break;
       case "ready": if (!h.host && !r.running) { h.ready = !!m.on; lobby(r); } break; /* toggle ng Ready: nakikita ng lahat sa lobby */
-      case "start": if (h.host && !r.running) startGame(r); break;
+      case "start": if (h.host && !r.running) { /* hindi puwedeng magsimula hangga't hindi ready ang lahat ng guest (online pa) */
+        const gs = r.humans.filter((x) => x.conn && !x.host), nr = gs.filter((x) => !x.ready).length;
+        if (gs.length && nr) return send(ws, { t: "err", msg: "Waiting for " + nr + " player" + (nr > 1 ? "s" : "") + " to be ready", code: "notready" });
+        startGame(r); } break;
       case "rematch": if (h.host && !r.running && r.g) { r.humans = r.humans.filter((x) => x.conn); startGame(r); } break;
       case "cut": if (r.cutWait && r.cutWait.p.h === h) r.cutWait.got(); break;
       case "ack": h.acked = Math.max(h.acked, +m.s || 0); break;
