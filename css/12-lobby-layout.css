@@ -35,3 +35,6 @@
 #mainMenu #hGo.allReady{animation:kplGo 1s ease-in-out infinite}
 @keyframes kplGo{50%{filter:brightness(1.12);box-shadow:0 0 0 10px rgba(58,168,150,.35)}}
 @media (prefers-reduced-motion:reduce){#mainMenu #hGo.allReady{animation:none;box-shadow:0 0 0 8px rgba(58,168,150,.35)}}
+
+/* Start ng host: dim hangga't hindi ready ang lahat */
+#mainMenu #hGo.notReady{opacity:.45;filter:grayscale(.4)}
