@@ -9,6 +9,9 @@ try {
         orientation: "landscape",
         background_color: "#7d6a76",
         theme_color: "#7d6a76",
+        icons: [192, 512].map(function (n) {
+          return { src: new URL("images/icon-" + n + ".png", location.href).href, sizes: n + "x" + n, type: "image/png", purpose: "any" };
+        }),
       },
       _l = document.createElement("link");
     _l.rel = "manifest";

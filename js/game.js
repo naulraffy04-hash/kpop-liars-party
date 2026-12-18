@@ -4706,9 +4706,8 @@ setInterval(() => {
     rc.style.display = "none";
     rc.dataset.k = "";
   }
-  const hide = !!spec.on;
-  $("#emoBtn").style.display = hide ? "none" : "";
-  if (hide) $("#emoRow").classList.remove("show");
+  /* laging nandiyan ang emote button (kahit patay / spectate / tapos na ang laro) para hindi mag-isa ang chat icon */
+  $("#emoBtn").style.display = "";
 }, 250);
 resize();
 camera.position.set(0, CAMP.y, CAMP.z);
