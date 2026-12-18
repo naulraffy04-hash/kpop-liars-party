@@ -2565,13 +2565,16 @@ function emote(p, ch, txt) {
   }
   e.classList.remove("show");
   void e.offsetWidth;
-  e.innerHTML = ic.e(ch);
+  e.innerHTML = ic.e(ch, p.kd);
   if (txt) {
     const t = document.createElement("span");
     t.className = "et";
     t.textContent = txt;
     e.appendChild(t);
   }
+  /* kapag kulang ang espasyo sa taas ng screen, sa ilalim ng nametag ilalabas */
+  e.classList.remove("below");
+  if (e.getBoundingClientRect().top < 4) e.classList.add("below");
   e.classList.add("show");
 }
 /* bawat character may sariling tono at linya */
@@ -4652,15 +4655,33 @@ $("#hwX").onclick = closeHow;
     });
 }
 /* ===== EMOTES ng player ===== */
-const EMR = { "😏": ["😠", "😰"], "😎": ["😬", "🥶"], "😨": ["😏", "😅"], "😠": ["😨", "😰"] };
-let emoCD = 0;
-$("#emoBtn").innerHTML = ic.e("😏");
-Object.keys(EMR).forEach((ch) => {
-  const b = document.createElement("button");
-  b.innerHTML = ic.e(ch);
-  b.onclick = () => sendEmote(ch);
-  $("#emoRow").appendChild(b);
-});
+const EMR = {
+  "😰": ["😏", "😅"],
+  "😏": ["😭", "😨"],
+  "😭": ["😰", "😅"],
+  "😅": ["😏", "😎"],
+  "😎": ["😨", "😏"],
+  "😨": ["😏", "😎"],
+};
+let emoCD = 0,
+  emoKind = "";
+/* ang emote row at button ay laging galing sa idol na pinili ng player */
+function buildEmoRow() {
+  const k = ic.kind(window.MYKIND);
+  if (k === emoKind) return;
+  emoKind = k;
+  $("#emoBtn").innerHTML = ic.emo;
+  const row = $("#emoRow");
+  row.innerHTML = "";
+  ic.SLOTS.forEach((ch) => {
+    const b = document.createElement("button");
+    b.innerHTML = ic.e(ch, k);
+    b.setAttribute("aria-label", "Emote");
+    b.onclick = () => sendEmote(ch);
+    row.appendChild(b);
+  });
+}
+buildEmoRow();
 $("#emoBtn").onclick = () => $("#emoRow").classList.toggle("show");
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest("#emoRow,#emoBtn")) $("#emoRow").classList.remove("show");
@@ -4669,7 +4690,7 @@ function sendEmote(ch) {
   if (Date.now() < emoCD || G.over || spec.on) return;
   emoCD = Date.now() + 1500;
   const el = $("#myEmo");
-  el.innerHTML = ic.e(ch);
+  el.innerHTML = ic.e(ch, window.MYKIND);
   el.classList.remove("show");
   void el.offsetWidth;
   el.classList.add("show");
@@ -4708,6 +4729,7 @@ setInterval(() => {
   }
   /* laging nandiyan ang emote button (kahit patay / spectate / tapos na ang laro) para hindi mag-isa ang chat icon */
   $("#emoBtn").style.display = "";
+  buildEmoRow();
 }, 250);
 resize();
 camera.position.set(0, CAMP.y, CAMP.z);

@@ -324,7 +324,7 @@
     if (!O.active) return _emote(ch);
     if (Date.now() < emoCD || G.over || spec.on) return;
     emoCD = Date.now() + 1500;
-    var el = Q("#myEmo"); el.innerHTML = ic.e(ch); el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+    var el = Q("#myEmo"); el.innerHTML = ic.e(ch, window.MYKIND); el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
     sfx.pick(); Q("#emoRow").classList.remove("show"); send({ t: "emote", ch: ch });
   };
   /* online: lalabas pa rin ang Pause menu (Resume / Sound / Leave) pero tuloy ang laro para hindi maghintay ang iba */

@@ -1,4 +1,4 @@
-﻿/* ===== SCRIPT 5: SVG icons + cat emote stickers ===== */
+﻿/* ===== SCRIPT 5: SVG icons + character emotes ===== */
 const ic = (() => {
   const W = (b, x) =>
     '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"' + (x || "") + ">" + b + "</svg>";
@@ -93,129 +93,35 @@ const ic = (() => {
       .replace(/(🃏|🔌|💀|👑|🎉|✂\uFE0F?|⚡\uFE0F?|✅|✔\uFE0F?|🔗)/g, (m) => I[M[m.replace(/\uFE0F/g, "")]])
       .replace(/ · /g, '<i class="dot"></i>');
 
-  /* ===== custom cat-idol reaction stickers ===== */
-  const K = "#5b3b4d",
-    ST = ' fill="none" stroke="' + K + '" stroke-linecap="round" stroke-linejoin="round"';
-  const shape =
-    '<path d="M9 21L11 4L22.5 12.5Z"/><path d="M39 21L37 4L25.5 12.5Z"/><circle cx="24" cy="27" r="16"/>';
-  const sticker = (col, f) =>
-    '<svg class="emj" viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="6.5" stroke-linejoin="round">' +
-    shape +
-    '</g><g fill="' +
-    col +
-    '" stroke="' +
-    col +
-    '" stroke-width="1" stroke-linejoin="round">' +
-    shape +
-    '</g><path d="M12.5 18L13.5 9.5L19.5 13.5Z M35.5 18L34.5 9.5L28.5 13.5Z" fill="#ff9fbf" opacity=".85"/>' +
-    f +
-    "</svg>";
-  const dot = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 2.3) + '" fill="' + K + '"/>';
-  const drop =
-    '<path d="M41 9.5Q46 16.5 41 20Q36 16.5 41 9.5Z" fill="#6bbcff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>';
-  const blush =
-    '<ellipse cx="11.5" cy="33" rx="3.2" ry="2" fill="#ff8fb8" opacity=".55"/><ellipse cx="36.5" cy="33" rx="3.2" ry="2" fill="#ff8fb8" opacity=".55"/>';
-  const E = {
-    worried: sticker(
-      "#cfe6ff",
-      '<path d="M12.5 24L20 21M35.5 24L28 21"' +
-        ST +
-        ' stroke-width="2.2"/>' +
-        dot(17, 28.5, 2.5) +
-        dot(31, 28.5, 2.5) +
-        '<path d="M18.5 37Q21.2 34.2 24 37Q26.8 39.8 29.5 37"' +
-        ST +
-        ' stroke-width="2.2"/>' +
-        drop,
-    ),
-    smug: sticker(
-      "#ffd9e6",
-      '<path d="M12.5 26.5H21M27 26.5H35.5"' +
-        ST +
-        ' stroke-width="2.8"/>' +
-        dot(17.5, 29.2, 1.9) +
-        dot(30.5, 29.2, 1.9) +
-        '<path d="M18 36Q24.5 39.5 31 33.5"' +
-        ST +
-        ' stroke-width="2.4"/>' +
-        blush,
-    ),
-    scared: sticker(
-      "#e3dcff",
-      '<path d="M20 16.5V21M24 15.5V21M28 16.5V21" fill="none" stroke="#8a6fd0" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="27.5" r="4.6" fill="#fff" stroke="' +
-        K +
-        '" stroke-width="1.7"/><circle cx="31" cy="27.5" r="4.6" fill="#fff" stroke="' +
-        K +
-        '" stroke-width="1.7"/>' +
-        dot(17, 28, 1.7) +
-        dot(31, 28, 1.7) +
-        '<ellipse cx="24" cy="37.5" rx="3" ry="3.7" fill="' +
-        K +
-        '"/>',
-    ),
-    relieved: sticker(
-      "#fff0b8",
-      '<path d="M13.5 28.5Q17 23.8 20.5 28.5M27.5 28.5Q31 23.8 34.5 28.5"' +
-        ST +
-        ' stroke-width="2.5"/><path d="M18 34.5Q24 40.5 30 34.5"' +
-        ST +
-        ' stroke-width="2.5"/>' +
-        blush +
-        drop,
-    ),
-    angry: sticker(
-      "#ffb9b0",
-      '<path d="M12.5 21L21 25.2M35.5 21L27 25.2"' +
-        ST +
-        ' stroke-width="3"/>' +
-        dot(17.5, 29, 2.3) +
-        dot(30.5, 29, 2.3) +
-        '<path d="M18.5 38.5Q24 33.5 29.5 38.5"' +
-        ST +
-        ' stroke-width="2.5"/><path d="M35 8.5H41.5M35 13H41.5M37 6.5V15M39.5 6.5V15" fill="none" stroke="#ff4d6d" stroke-width="2" stroke-linecap="round"/>',
-    ),
-    frozen: sticker(
-      "#d4f1ff",
-      '<circle cx="17" cy="27.5" r="4" fill="#fff" stroke="' +
-        K +
-        '" stroke-width="1.7"/><circle cx="31" cy="27.5" r="4" fill="#fff" stroke="' +
-        K +
-        '" stroke-width="1.7"/>' +
-        dot(17, 27.5, 1.5) +
-        dot(31, 27.5, 1.5) +
-        '<path d="M16.5 36.5L19.5 33.5L22 36.5L25 33.5L27.5 36.5L30.5 33.5L32 36"' +
-        ST +
-        ' stroke-width="2.1"/><ellipse cx="11.5" cy="33" rx="3.2" ry="2" fill="#7ec8ff" opacity=".6"/><ellipse cx="36.5" cy="33" rx="3.2" ry="2" fill="#7ec8ff" opacity=".6"/><path d="M40 6V16M35 11H45M36.5 7.5L43.5 14.5M43.5 7.5L36.5 14.5" fill="none" stroke="#6bbcff" stroke-width="1.9" stroke-linecap="round"/>',
-    ),
-    cool: sticker(
-      "#c9f2dc",
-      '<rect x="10.5" y="23" width="12" height="8.6" rx="3.4" fill="#3b2a45"/><rect x="25.5" y="23" width="12" height="8.6" rx="3.4" fill="#3b2a45"/><path d="M22.5 26.5H25.5" stroke="#3b2a45" stroke-width="2"/><path d="M13 25.6L16 25.6M28 25.6L31 25.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><path d="M18 35.5Q24 40.5 30 35.5"' +
-        ST +
-        ' stroke-width="2.4"/><path d="M41 5L42.6 9.4L47 11L42.6 12.6L41 17L39.4 12.6L35 11L39.4 9.4Z" fill="#ffd25e" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>',
-    ),
-    grimace: sticker(
-      "#ffe2c6",
-      dot(17, 27.5, 2.4) +
-        dot(31, 27.5, 2.4) +
-        '<rect x="15.5" y="33" width="17" height="7.5" rx="2.8" fill="#fff" stroke="' +
-        K +
-        '" stroke-width="1.9"/><path d="M20 33V40.5M24 33V40.5M28 33V40.5M15.5 36.7H32.5" fill="none" stroke="' +
-        K +
-        '" stroke-width="1.3"/>',
-    ),
+  /* ===== character emotes (bawat idol may sariling 6 emote art) =====
+     images/emotes/<kind>-<1..6>.webp ; kind = mint | lime | lilac | rose | violet | coral
+     Ang "ch" na ipinapadala sa server ay emoji code pa rin, kaya walang babaguhin sa multiplayer. */
+  const KINDS = ["mint", "lime", "lilac", "rose", "violet", "coral"];
+  const SLOT = { "😰": 1, "😏": 2, "😭": 3, "😅": 4, "😎": 5, "😨": 6 };
+  /* lumang code -> pinakamalapit na bagong emote */
+  const ALIAS = { "😠": "😏", "😬": "😭", "🥶": "😭" };
+  I.SLOTS = ["😰", "😏", "😭", "😅", "😎", "😨"]; /* ayos ng emote row */
+  I.kind = (kd) => (KINDS.indexOf(kd) >= 0 ? kd : KINDS.indexOf(window.MYKIND) >= 0 ? window.MYKIND : "mint");
+  I.e = (ch, kd) => {
+    const n = SLOT[ch] || SLOT[ALIAS[ch]];
+    if (!n) return String(ch).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    return '<img class="emj" alt="" draggable="false" src="images/emotes/' + I.kind(kd) + "-" + n + '.webp">';
   };
-  const EM = {
-    "😰": "worried",
-    "😏": "smug",
-    "😨": "scared",
-    "😅": "relieved",
-    "😠": "angry",
-    "🥶": "frozen",
-    "😎": "cool",
-    "😬": "grimace",
-  };
-  I.e = (ch) => (EM[ch] ? E[EM[ch]] : String(ch).replace(/&/g, "&amp;").replace(/</g, "&lt;"));
-  I.E = E;
+  /* i-preload lahat para walang pagkurap sa unang labas */
+  setTimeout(() => {
+    KINDS.forEach((k) => {
+      for (let n = 1; n <= 6; n++) new Image().src = "images/emotes/" + k + "-" + n + ".webp";
+    });
+  }, 300);
+  /* icon ng emote button: kawaii sticker face + sparkle + puso (cream/rose/gold) */
+  I.emo =
+    '<svg class="emj" viewBox="0 0 48 48" aria-hidden="true"><circle cx="23" cy="26" r="17.5" fill="#fff" stroke="#fff" stroke-width="5"/>' +
+    '<circle cx="23" cy="26" r="17.5" fill="#ffd9e6" stroke="#5b3b4d" stroke-width="2.2"/>' +
+    '<path d="M13.5 25.5Q16.5 21 19.5 25.5M26.5 25.5Q29.5 21 32.5 25.5" fill="none" stroke="#5b3b4d" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M16.5 31.5Q23 40 29.5 31.5Z" fill="#ff6f9c" stroke="#5b3b4d" stroke-width="2" stroke-linejoin="round"/>' +
+    '<ellipse cx="11.5" cy="31" rx="3.2" ry="2" fill="#ff8fb8" opacity=".6"/><ellipse cx="34.5" cy="31" rx="3.2" ry="2" fill="#ff8fb8" opacity=".6"/>' +
+    '<path d="M39.5 3.5L41.2 8.3L46 10L41.2 11.7L39.5 16.5L37.8 11.7L33 10L37.8 8.3Z" fill="#ffd25e" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M8 6.2C8 4.4 10.7 3.8 11.6 5.8C12.5 3.8 15.2 4.4 15.2 6.2C15.2 8.4 11.6 10.4 11.6 10.4C11.6 10.4 8 8.4 8 6.2Z" fill="#ff4d8d" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   return I;
 })();
 (function () {
