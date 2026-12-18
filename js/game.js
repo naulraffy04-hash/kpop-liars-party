@@ -2404,7 +2404,7 @@ function loop(t) {
     if (c.dead) {
       fall(c, dt);
       /* patay na ako: pagkatapos ng boom, itago ang sarili kong model sa screen KO lang para walang nakaharang (nakikita pa rin ako ng ibang players sa screen nila) */
-      if (c === me && c.d && c.d.a > 1.6 && c.grp.visible) c.grp.visible = false;
+      if (c === me && c.grp.visible) c.grp.visible = false;
     } else {
       c.cat.userData.hg.rotation.y = Math.sin(t * 1.1 + c.ph) * 0.1;
       c.cat.userData.hg.rotation.x = Math.sin(t * 0.8 + c.ph) * 0.03;
