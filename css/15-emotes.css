@@ -1,0 +1,65 @@
+/* ===== Character emotes (art per idol) ===== */
+img.emj {
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+/* bubble sa taas ng ibang player */
+.tg .em .emj {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+}
+@media (max-height: 480px) {
+  .tg .em .emj {
+    width: 40px;
+    height: 40px;
+  }
+}
+/* sarili mong emote sa gitna */
+#myEmo .emj {
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+}
+/* emote row: 6 na emote */
+#emoRow {
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 26px;
+}
+#emoRow button {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+}
+#emoRow .emj {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+/* emote button */
+#emoBtn .emj {
+  width: 34px;
+  height: 34px;
+  border-radius: 0;
+}
+@media (max-width: 380px) {
+  #emoRow button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+  #emoRow .emj {
+    width: 37px;
+    height: 37px;
+  }
+}
+.tg .em.below {
+  bottom: auto;
+  top: 100%;
+  margin: 4px 0 0;
+}
