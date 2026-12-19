@@ -45,7 +45,11 @@
     $("hGo").classList.toggle("allReady", !!(O.inRoom && O.host && all));
     $("hGo").classList.toggle("notReady", !!(O.inRoom && O.host && guests.length > 0 && !all));
   }
-  function myName() { return ($("pName") && $("pName").value) || ""; }
+  function myName() {
+    /* Settings > Privacy: kapag naka-off ang "Show my name", pangalan ng idol ang makikita ng iba */
+    if (window.KPL_SET && KPL_SET.v.hide) return (window.KPL_NAME || {})[window.MYKIND] || "Player";
+    return ($("pName") && $("pName").value) || "";
+  }
 
   /* ---------- NETWORK ---------- */
   function send(o) { if (O.ws && O.ws.readyState === 1) O.ws.send(JSON.stringify(o)); }

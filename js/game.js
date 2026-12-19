@@ -84,6 +84,39 @@ window.KPL_LS = {
     } catch (_) {}
   },
 };
+/* ===== SETTINGS (naka-save sa device) — UI nasa js/settings.js ===== */
+window.KPL_SET = (() => {
+  const D = { music: 35, sfx: 100, confetti: 1, shake: 1, vib: 1, turn: "both", lang: "en", hide: 0, q: "high" },
+    K = { music: "kpl_vol_m", sfx: "kpl_vol_s", confetti: "kpl_cf", shake: "kpl_shk", vib: "kpl_vib", turn: "kpl_turn", lang: "kpl_lang", hide: "kpl_hide", q: "kpl_q" },
+    v = {};
+  Object.keys(D).forEach((k) => {
+    let x = KPL_LS.get(K[k], null);
+    if (x == null) x = D[k];
+    else if (typeof D[k] === "number") x = Number(x);
+    v[k] = x;
+  });
+  if (!["off", "sound", "vibe", "both"].includes(v.turn)) v.turn = "both";
+  if (v.q !== "low") v.q = "high";
+  v.music = Math.max(0, Math.min(100, v.music || 0));
+  v.sfx = Math.max(0, Math.min(100, Number.isFinite(v.sfx) ? v.sfx : 100));
+  return {
+    v,
+    set(k, x) {
+      v[k] = x;
+      KPL_LS.set(K[k], String(x));
+    },
+    keys: K,
+  };
+})();
+/* vibration: raw = laging susubukan; vib = sumusunod sa Vibration toggle */
+window.KPL_vibRaw = (p) => {
+  try {
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p);
+  } catch (_) {}
+};
+window.KPL_vib = (p) => {
+  if (KPL_SET.v.vib) KPL_vibRaw(p);
+};
 /* malinaw sa simula; kusang bumababa lang kapag naglalag ang device (tingnan ang loop) */
 let PR = Math.min(devicePixelRatio, MOB ? 1.5 : 2);
 const PRMAX = Math.min(devicePixelRatio, 2);
@@ -1847,7 +1880,7 @@ function build() {
     cat.position.y = SEAT_Y;
     grp.add(cat);
     const bm = mkBomb();
-    bm.position.set(0, 1.1, 1.25);
+    bm.position.set(0, 1.1, SEAT_R - 1.6); /* 1.6 ang layo mula sa gitna, kapareho ng bomba ni 'me' (para pareho sa lahat ng screen) */
     bm.rotation.y = Math.PI;
     grp.add(bm);
     const el = document.createElement("div");
@@ -2311,13 +2344,42 @@ function resize() {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 const v = new THREE.Vector3();
+const lowHid = [];
 function lowQ(l) {
-  if (l >= 1) sp.visible = false;
+  if (l >= 1 && sp.visible) {
+    sp.visible = false;
+    lowHid.push(sp);
+  }
   if (l >= 2)
     scene.traverse((o) => {
-      if (o.isPointLight && o !== blastLight && o !== wireLamp && o !== winLight) o.visible = false;
+      if (o.isPointLight && o !== blastLight && o !== wireLamp && o !== winLight && o.visible) {
+        o.visible = false;
+        lowHid.push(o);
+      }
     });
 }
+/* Settings: Low / High quality (Low = mas mababang resolution, walang dagdag na ilaw) */
+window.KPL_setQuality = (q) => {
+  KPL_SET.set("q", q);
+  if (q === "low") {
+    qLevel = 2;
+    lowQ(2);
+    prDown = 1;
+    PR = Math.min(PR, Math.max(0.75, PRMIN * 0.8));
+  } else {
+    lowHid.splice(0).forEach((o) => (o.visible = true));
+    qLevel = 0;
+    prDown = 0;
+    PR = Math.min(devicePixelRatio, MOB ? 1.5 : 2);
+  }
+  renderer.setPixelRatio(PR);
+  resize();
+};
+window.KPL_setMotion = (r) => {
+  REDUCE = !!r;
+  KPL_LS.set("kpl_motion", REDUCE ? "0" : "1");
+  document.body.classList.toggle("reduce", REDUCE);
+};
 function loop(t) {
   t *= 0.001;
   if (MOB && loop.p && t - loop.p < 0.0105) {
@@ -2389,7 +2451,7 @@ function loop(t) {
     look.lerp(tl, Math.min(1, dt * (wg.cam ? 6 : F ? 5 : (spec.on || spec.fl) && !wg.on ? 14 : 4)));
     camera.lookAt(look);
   }
-  if (!REDUCE && !PAUSED) {
+  if (!REDUCE && !PAUSED && KPL_SET.v.shake) {
     camera.position.x += (Math.random() - 0.5) * shake;
     camera.position.y += (Math.random() - 0.5) * shake;
   }
@@ -2467,6 +2529,15 @@ const sfx = (() => {
     if (ac.state === "suspended") ac.resume();
     return ac;
   };
+  let sg = null;
+  const out = (a) => {
+    if (!sg || sg.context !== a) {
+      sg = a.createGain();
+      sg.connect(a.destination);
+    }
+    sg.gain.value = KPL_SET.v.sfx / 100;
+    return sg;
+  };
   const tone = (f0, f1, d, type = "sine", v = 0.12, delay = 0) => {
     const a = ctx();
     if (!a) return;
@@ -2479,7 +2550,7 @@ const sfx = (() => {
     g.gain.setValueAtTime(v, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g);
-    g.connect(a.destination);
+    g.connect(out(a));
     o.start(t);
     o.stop(t + d + 0.02);
   };
@@ -2499,7 +2570,7 @@ const sfx = (() => {
     g.gain.value = v;
     s.connect(fl);
     fl.connect(g);
-    g.connect(a.destination);
+    g.connect(out(a));
     s.start();
   };
   return {
@@ -2533,6 +2604,7 @@ const sfx = (() => {
     boom() {
       noise(0.9, 500, 0.5);
       tone(120, 30, 0.7, "sawtooth", 0.3);
+      KPL_vib([220, 70, 380]);
     },
     win() {
       [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.22, "triangle", 0.12, i * 0.12));
@@ -2631,6 +2703,7 @@ function tension(on) {
 const cfx = [];
 let cfRun = 0;
 function cfBurst(n) {
+  if (!KPL_SET.v.confetti) return;
   if (REDUCE) n = Math.min(n, 4);
   const c = $("#cf"),
     w = room.clientWidth,
@@ -4421,10 +4494,9 @@ function yourTurn() {
   e.classList.remove("go");
   void e.offsetWidth;
   e.classList.add("go");
-  sfx.pick();
-  try {
-    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60);
-  } catch (_) {}
+  const tr = KPL_SET.v.turn; /* Settings: Turn reminder = off | sound | vibe | both */
+  if (tr === "sound" || tr === "both") sfx.pick();
+  if (tr === "vibe" || tr === "both") KPL_vibRaw([60, 40, 60]);
 }
 $("#pauseBtn").onclick = () => {
   if (G.over && !$("#resultUI").classList.contains("show")) {
@@ -4440,13 +4512,6 @@ $("#resultUI").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) $("#resultUI").classList.remove("show");
 });
 $("#pSnd").onclick = () => $("#snd").click();
-$("#pMotion").onclick = () => {
-  REDUCE = !REDUCE;
-  KPL_LS.set("kpl_motion", REDUCE ? "0" : "1");
-  document.body.classList.toggle("reduce", REDUCE);
-  $("#pMotion").textContent = REDUCE ? "Motion: Reduced" : "Motion: Full";
-};
-$("#pMotion").textContent = REDUCE ? "Motion: Reduced" : "Motion: Full";
 $("#pLeave").onclick = leaveGame;
 $("#rAgain").onclick = () => {
   $("#resultUI").classList.remove("show");
@@ -4736,4 +4801,5 @@ camera.position.set(0, CAMP.y, CAMP.z);
 look.set(0, CAMP.y, 0);
 build();
 startGame();
+if (KPL_SET.v.q === "low") KPL_setQuality("low");
 requestAnimationFrame(loop);

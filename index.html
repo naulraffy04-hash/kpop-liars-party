@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/13-chat.css">
 <link rel="stylesheet" href="css/14-special.css">
 <link rel="stylesheet" href="css/15-emotes.css">
+<link rel="stylesheet" href="css/16-settings.css">
 </head>
 <body>
 <!-- ===== LOADING SCREEN (cute, on theme) ===== -->
@@ -108,7 +109,7 @@
   <div class="hud" id="emoRow"></div>
   <div class="ov" id="howUI"><div id="hwWrap"><div id="hwBox"><div id="hwSheet"></div><div id="hwSlides" lang="en"></div><button class="hwArr" id="hwPrev" aria-label="Previous"></button><button class="hwArr" id="hwNext" aria-label="Next"></button><div id="hwDots"></div><button id="hwX" aria-label="Close"></button><button id="hwOk" aria-label="Got it"></button></div></div></div>
   <div id="specBar"><span class="chip">Spectating Â· drag to look around</span><button id="specLeave">Leave</button></div>
-  <div class="ov" id="pauseUI"><div class="box"><h2>Paused</h2><p>Take a breather</p><div class="nrow"><span>Your name</span><input id="pName" maxlength="12" placeholder="You" autocomplete="off"></div><div class="prow" id="pRow"><span>Players</span><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div><div class="btns"><button class="go" id="pResume">Resume</button><div class="two"><button class="soft" id="pSnd">Sound: On</button><button class="soft" id="pHow">How to play</button></div><button class="soft" id="pMotion">Motion: Full</button><button class="alt" id="pLeave">Leave game</button></div></div></div>
+  <div class="ov" id="pauseUI"><div class="box"><h2>Paused</h2><p>Take a breather</p><div class="nrow"><span>Your name</span><input id="pName" maxlength="12" placeholder="You" autocomplete="off"></div><div class="prow" id="pRow"><span>Players</span><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div><div class="btns"><button class="go" id="pResume">Resume</button><div class="two"><button class="soft" id="pSnd">Sound: On</button><button class="soft" id="pHow">How to play</button></div><button class="soft" id="pSet">Settings</button><button class="alt" id="pLeave">Leave game</button></div></div></div>
   <div class="ov" id="resultUI"><div class="box resultBox"><button class="rClose" id="rClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><span id="rTag"></span><h2 id="rTitle"></h2><p id="rSub"></p><div id="rStats"><span><small>Rounds</small><b id="rRounds"></b></span><span><small>Record</small><b id="rRec"></b></span><span><small id="rStreakLbl">Streak</small><b id="rStreak"></b></span></div><div class="btns"><button class="go" id="rAgain">Play Again</button><button class="soft" id="rMenu">Menu</button></div></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -122,6 +123,8 @@
 
 <!-- ===== MAIN MENU (cute, on theme) ===== -->
 <script src="js/main-menu.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/bgm.js"></script>
 <script src="js/server-config.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/online.js"></script>
