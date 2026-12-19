@@ -4,7 +4,7 @@
   z-index: 80;
 }
 #setBox {
-  width: 760px;
+  width: 820px;
   box-sizing: border-box;
   background: var(--cream, #fff7ee);
   color: var(--cocoa, #4b2a3d);
@@ -13,7 +13,7 @@
   box-shadow:
     0 6px 0 var(--edge, #e6b4cf),
     0 18px 32px rgba(40, 10, 30, 0.45);
-  padding: 12px 26px 20px;
+  padding: 12px 24px 20px;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -51,12 +51,12 @@
 }
 #setUI #setX {
   position: absolute;
-  right: -8px;
-  top: 2px;
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
-  min-height: 42px;
+  right: -6px;
+  top: 8px;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -64,11 +64,11 @@
   border: 3px solid #fff;
   background: linear-gradient(#ff9cc2, var(--rose2, #e24a86));
   color: #fff;
-  box-shadow: 0 4px 0 #a8305f;
+  box-shadow: 0 3px 0 #a8305f;
 }
 #setUI #setX svg {
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
 }
 /* 3 kolum */
 #setUI .setGrid {
@@ -78,7 +78,7 @@
   align-items: start;
 }
 #setUI .setCol {
-  padding: 0 18px;
+  padding: 0 16px;
   min-width: 0;
 }
 #setUI .setCol:first-child {
@@ -108,6 +108,7 @@
   justify-content: space-between;
   gap: 10px;
   min-height: 36px;
+  padding: 7px 0;
   border-bottom: 2px dotted #f2d3c4;
 }
 #setUI .sr:last-of-type {
@@ -122,8 +123,8 @@
 #setUI .sr.stack {
   flex-direction: column;
   align-items: stretch;
-  gap: 5px;
-  padding: 6px 0 4px;
+  gap: 8px;
+  padding: 9px 0 13px;
 }
 #setUI .hint {
   margin: 0 0 2px;
@@ -132,10 +133,21 @@
   opacity: 0.75;
 }
 #setUI .note {
-  min-height: 14px;
+  min-height: 16px;
   color: #b3144f;
   opacity: 1;
   font-weight: 700;
+}
+#setUI .dataBox {
+  border-bottom: 2px dotted #f2d3c4;
+}
+#setUI .dataBox .sr {
+  border-bottom: 0;
+}
+#setUI .dataBox .note {
+  margin: 0;
+  padding: 0 0 9px;
+  min-height: 16px;
 }
 #setUI .ver {
   font-size: 13px;
@@ -179,7 +191,8 @@
 #setUI .seg {
   display: flex;
   flex: 0 0 auto;
-  padding: 2px;
+  gap: 4px;
+  padding: 3px;
   border-radius: 999px;
   background: #f4e4d8;
   border: 2px solid #fff;
@@ -191,8 +204,8 @@
 #setUI .seg button {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 26px;
-  padding: 3px 11px;
+  min-height: 30px;
+  padding: 4px 8px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -297,16 +310,6 @@
   color: #fff;
   box-shadow: 0 3px 0 #a8305f;
 }
-#setUI .two {
-  display: flex;
-  gap: 8px;
-  margin-top: 6px;
-}
-#setUI .two .sb {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 4px 6px;
-}
 #setUI button:active {
   transform: translateY(2px);
   box-shadow: none;
@@ -317,42 +320,9 @@
   outline: 3px solid #ffd25e;
   outline-offset: 2px;
 }
-/* credits view */
-#setUI .setCredits {
-  display: none;
-  text-align: center;
-  padding: 10px 0 0;
-}
-#setUI .setCredits b {
-  display: block;
-  font-size: 22px;
-  color: var(--rose2, #e24a86);
-  margin-bottom: 8px;
-}
-#setUI .setCredits p {
-  margin: 0 0 6px;
-  font-size: 15px;
-  opacity: 1;
-  font-family: inherit;
-}
-#setUI .setCredits .sb.big {
-  margin-top: 14px;
-  min-width: 160px;
-  min-height: 38px;
-  font-size: 15px;
-}
-#setBox.cred .setGrid {
-  display: none;
-}
-#setBox.cred .setCredits {
-  display: block;
-}
-#setBox.cred {
-  width: 520px;
-}
 /* gear sa main menu (kanang itaas) */
 #mainMenu #mmSet {
-  left: 1796px !important;
+  left: calc(1796px + var(--ex, 0px) * 0.7) !important;
   top: 21px !important;
   width: 108px !important;
   height: 108px !important;

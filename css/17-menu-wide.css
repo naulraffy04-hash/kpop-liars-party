@@ -1,0 +1,21 @@
+/* ===== Main menu / lobby sa malapad na screen (phone) =====
+   Ang stage ay 1920x1080. Sa phone na mas malapad sa 16:9 may sobrang espasyo sa gilid, kaya ang kolum ng buttons
+   (kaliwa) at ang gear (kanan) ay inilalapit sa gilid ng screen para pareho ang dating sa PC.
+   --ex = sobrang lapad sa bawat gilid (sa stage units); inilalagay ng fit() sa main-menu.js. Sa PC (16:9) = 0. */
+#mainMenu :is(#mmPlay, #mmHow, #mmQuit),
+#mainMenu :is(#hc, #hj, #hb, #jc, #jj, #jb) {
+  left: calc(60px - var(--ex, 0px) * 0.7) !important;
+}
+#mainMenu .hd.mm {
+  left: calc(190px - var(--ex, 0px) * 0.7);
+}
+/* Lobby: mas maliit ang buong modal para hindi sakop ang buong screen */
+#mainMenu :is(#sHost, #sJoin) {
+  transform: scale(0.84);
+  transform-origin: 50% 50%;
+}
+/* Ang lobby ay naka-scale (0.84 sa gitna), kaya binabawi dito ang pwesto ng kaliwang buttons
+   para nasa parehong lugar sila ng mga button sa main menu. */
+#mainMenu :is(#hc, #hj, #hb, #jc, #jj, #jb) {
+  left: calc(-111px - var(--ex, 0px) * 0.833) !important;
+}

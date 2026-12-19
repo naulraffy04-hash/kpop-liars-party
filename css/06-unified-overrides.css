@@ -441,24 +441,6 @@
 #room#room .ov .prow button {
   box-shadow: 0 3px 0 #e3b6a6;
 }
-/* loader: same candy, soft stage */
-.ld-title {
-  text-shadow:
-    0 3px 0 #ff4fa3,
-    0 6px 0 #c2307a,
-    0 10px 14px rgba(120, 20, 70, 0.35);
-}
-.ld-track {
-  border-color: #fff;
-  box-shadow: 0 3px 0 #f0aac6;
-  background: #ffe3ee;
-}
-.ld-fill {
-  background: linear-gradient(90deg, #ff9cc8, #ffe08a);
-}
-.ld-pct {
-  color: #d6407f;
-}
 /* menu polish */
 #mainMenu :is(#mmPlay, #hGo, #jGo, #hc, #jj, #mmHow, #mmQuit, #hj, #jc, #hb, #jb) {
   box-shadow:
