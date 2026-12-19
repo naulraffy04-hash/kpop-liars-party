@@ -1,0 +1,377 @@
+/* ===== SETTINGS (cozy cream / rose) =====
+   Fixed na laki (760px ang lapad) tapos sina-scale ng settings.js para kasya sa kahit anong screen: walang scrollbar. */
+#setUI {
+  z-index: 80;
+}
+#setBox {
+  width: 760px;
+  box-sizing: border-box;
+  background: var(--cream, #fff7ee);
+  color: var(--cocoa, #4b2a3d);
+  border: 4px solid #fff;
+  border-radius: 28px;
+  box-shadow:
+    0 6px 0 var(--edge, #e6b4cf),
+    0 18px 32px rgba(40, 10, 30, 0.45);
+  padding: 12px 26px 20px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  text-align: left;
+  animation: setFade 0.22s ease both;
+}
+@keyframes setFade {
+  from {
+    opacity: 0;
+  }
+}
+/* header */
+#setUI .setHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  margin-bottom: 6px;
+  color: var(--rose2, #e24a86);
+}
+#setUI .setHead > svg {
+  width: 30px;
+  height: 30px;
+}
+#setUI .setHead h2 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+#setUI #setX {
+  position: absolute;
+  right: -8px;
+  top: 2px;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: linear-gradient(#ff9cc2, var(--rose2, #e24a86));
+  color: #fff;
+  box-shadow: 0 4px 0 #a8305f;
+}
+#setUI #setX svg {
+  width: 20px;
+  height: 20px;
+}
+/* 3 kolum */
+#setUI .setGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  align-items: start;
+}
+#setUI .setCol {
+  padding: 0 18px;
+  min-width: 0;
+}
+#setUI .setCol:first-child {
+  padding-left: 0;
+}
+#setUI .setCol:last-child {
+  padding-right: 0;
+}
+#setUI .setCol + .setCol {
+  border-left: 3px dashed #ffc9de;
+}
+#setUI h3 {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--rose2, #e24a86);
+  line-height: 1.2;
+}
+#setUI h3:first-child {
+  margin-top: 0;
+}
+/* rows */
+#setUI .sr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  border-bottom: 2px dotted #f2d3c4;
+}
+#setUI .sr:last-of-type {
+  border-bottom: 0;
+}
+#setUI .sl {
+  font-size: 14px;
+  line-height: 1.15;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#setUI .sr.stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 6px 0 4px;
+}
+#setUI .hint {
+  margin: 0 0 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  opacity: 0.75;
+}
+#setUI .note {
+  min-height: 14px;
+  color: #b3144f;
+  opacity: 1;
+  font-weight: 700;
+}
+#setUI .ver {
+  font-size: 13px;
+  color: #7a4a63;
+}
+/* switch */
+#setUI .sw {
+  flex: 0 0 auto;
+  position: relative;
+  width: 50px;
+  height: 28px;
+  min-width: 50px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: #e5d3c9;
+  box-shadow:
+    inset 0 2px 3px rgba(80, 40, 50, 0.25),
+    0 2px 0 var(--edge, #e6b4cf);
+  transition: background 0.18s;
+}
+#setUI .sw i {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(60, 20, 40, 0.4);
+  transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+#setUI .sw.on {
+  background: linear-gradient(#ff9cc2, var(--rose2, #e24a86));
+}
+#setUI .sw.on i {
+  transform: translateX(22px);
+}
+/* segmented */
+#setUI .seg {
+  display: flex;
+  flex: 0 0 auto;
+  padding: 2px;
+  border-radius: 999px;
+  background: #f4e4d8;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 0 var(--edge, #e6b4cf);
+}
+#setUI .sr.stack .seg {
+  width: 100%;
+}
+#setUI .seg button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 26px;
+  padding: 3px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #7a4a63;
+  font-size: 12px;
+  line-height: 1.1;
+  text-shadow: none;
+  box-shadow: none;
+  white-space: nowrap;
+}
+#setUI .seg button.on {
+  background: linear-gradient(#ff9cc2, var(--rose2, #e24a86));
+  color: #fff;
+  box-shadow: 0 2px 0 #a8305f;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+/* slider */
+#setUI input[type="range"] {
+  --v: 50%;
+  flex: 0 0 118px;
+  width: 118px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: none;
+}
+#setUI input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: linear-gradient(90deg, var(--rose2, #e24a86) var(--v), #ecd9cf var(--v));
+  box-shadow: 0 2px 0 var(--edge, #e6b4cf);
+}
+#setUI input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #ecd9cf;
+  box-shadow: 0 2px 0 var(--edge, #e6b4cf);
+}
+#setUI input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rose2, #e24a86);
+}
+#setUI input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--rose2, #e24a86);
+  box-shadow: 0 2px 4px rgba(60, 20, 40, 0.4);
+}
+#setUI input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--rose2, #e24a86);
+  box-shadow: 0 2px 4px rgba(60, 20, 40, 0.4);
+}
+/* select */
+#setUI select {
+  flex: 0 0 auto;
+  min-width: 118px;
+  height: 30px;
+  padding: 0 28px 0 12px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%23e24a86' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 10px center / 12px 8px;
+  color: var(--cocoa, #4b2a3d);
+  font-size: 13px;
+  box-shadow: 0 2px 0 var(--edge, #e6b4cf);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+/* small buttons */
+#setUI .sb {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: linear-gradient(#f4e4d8, #d9c3b5);
+  color: var(--cocoa, #4b2a3d);
+  font-size: 13px;
+  line-height: 1.1;
+  text-shadow: none;
+  box-shadow: 0 3px 0 #b59e94;
+}
+#setUI .sb.arm {
+  background: linear-gradient(#ff9cc2, var(--rose2, #e24a86));
+  color: #fff;
+  box-shadow: 0 3px 0 #a8305f;
+}
+#setUI .two {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+#setUI .two .sb {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 6px;
+}
+#setUI button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+#setUI button:focus-visible,
+#setUI select:focus-visible,
+#setUI input:focus-visible {
+  outline: 3px solid #ffd25e;
+  outline-offset: 2px;
+}
+/* credits view */
+#setUI .setCredits {
+  display: none;
+  text-align: center;
+  padding: 10px 0 0;
+}
+#setUI .setCredits b {
+  display: block;
+  font-size: 22px;
+  color: var(--rose2, #e24a86);
+  margin-bottom: 8px;
+}
+#setUI .setCredits p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  opacity: 1;
+  font-family: inherit;
+}
+#setUI .setCredits .sb.big {
+  margin-top: 14px;
+  min-width: 160px;
+  min-height: 38px;
+  font-size: 15px;
+}
+#setBox.cred .setGrid {
+  display: none;
+}
+#setBox.cred .setCredits {
+  display: block;
+}
+#setBox.cred {
+  width: 520px;
+}
+/* gear sa main menu (kanang itaas) */
+#mainMenu #mmSet {
+  left: 1796px !important;
+  top: 21px !important;
+  width: 108px !important;
+  height: 108px !important;
+  border-radius: 54px !important;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #ffc1da;
+  border: 5px solid #ff6fb0;
+  color: #ff6fb0;
+  box-shadow: 0 6px 0 rgba(184, 40, 105, 0.35);
+}
+#mainMenu #mmSet svg {
+  width: 62px;
+  height: 62px;
+  --cream: #ffc1da;
+}
+#mainMenu #mmSet.dn,
+#mainMenu #mmSet:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
