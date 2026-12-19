@@ -222,8 +222,46 @@
 #spModal .pickT { height: auto; }
 #spModal .pickT .spRow { justify-content: center; }
 
-
-/* sobrang liit na screen lang: bahagyang paliitin ang larawan para kasya */
-@media (max-height: 340px) {
-  #spModal .spBig { height: 250px; }
+/* ===== Layout ng "Use" modal: larawan sa kaliwa | pamagat + paliwanag + buttons sa kanan =====
+   Magkasing-taas ang larawan at ang kanang column; ang Use / Cancel ay nasa ibaba, magkasinghaba. Walang scrollbar. */
+#spModal .spBox {
+  align-items: stretch;
+  gap: 16px;
+  padding: 14px;
+  overflow: hidden;
+}
+#spModal .spBig {
+  height: min(300px, calc(100vh - 64px));
+  align-self: center;
+}
+#spModal .spBody {
+  width: 270px;
+  min-width: 0;
+  max-width: 44vw;
+  gap: 5px;
+  overflow: visible;
+}
+#spModal .spBody b { font-size: 20px; line-height: 1.1; }
+#spModal .spBody p { font-size: 13px; line-height: 1.35; }
+#spModal .spBody em { font-size: 11.5px; line-height: 1.25; }
+#spModal .spAct {
+  margin-top: auto;
+  padding-top: 8px;
+  gap: 10px;
+}
+#spModal .spAct button {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 50%;
+  height: 40px;
+  font-size: 14px;
+}
+/* kapag iisa lang ang button (auto cards: OK), buong haba pa rin ang ayos */
+#spModal .spAct button:only-child { flex-basis: 100%; }
+@media (max-height: 360px) {
+  #spModal .spBox { padding: 10px; gap: 12px; }
+  #spModal .spBody p { font-size: 12px; line-height: 1.28; }
+  #spModal .spBody b { font-size: 18px; }
+  #spModal .spPick.big { width: 46px; height: 66px; }
+  #spModal .spAct button { height: 36px; font-size: 13px; }
 }
