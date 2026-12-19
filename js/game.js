@@ -2361,6 +2361,7 @@ function lowQ(l) {
 /* Settings: Low / High quality (Low = mas mababang resolution, walang dagdag na ilaw) */
 window.KPL_setQuality = (q) => {
   KPL_SET.set("q", q);
+  document.body.classList.toggle("lowq", q === "low");
   if (q === "low") {
     qLevel = 2;
     lowQ(2);

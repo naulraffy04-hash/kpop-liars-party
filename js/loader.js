@@ -1,4 +1,4 @@
-/* ===== SCRIPT 2: Loading screen logic ===== */
+/* ===== SCRIPT 2: Loading screen logic (DALNIM splash) ===== */
 (function () {
   var L = document.getElementById("loader");
   if (!L) {
@@ -6,97 +6,90 @@
     return;
   }
   var resolveWait,
-    fill = document.getElementById("ldFill"),
-    spark = document.getElementById("ldSpark"),
-    bomb = document.getElementById("ldBomb"),
     pct = document.getElementById("ldPct"),
-    tip = document.getElementById("ldTip"),
-    t0 = Date.now(),
-    MIN = 1300,
+    t0 = Date.now(), /* sisimulan ulit kapag handa na ang mga larawan */
+    MIN = 4200, /* sapat para matapos ang intro animation (mga letra + bituin) */
     MAX = 12000,
     p = 0,
+    shown = -1,
     loaded = false,
     fontsOk = false,
     finished = false,
-    failed = false,
-    tipI = 0;
+    failed = false;
   window.__ldWait = new Promise(function (r) {
     resolveWait = r;
   });
-  /* mga lumulutang na kislap */
-  var sym = ["\u2726", "\u2665", "\u2605", "\u2727"],
-    cl = ["#ff4fa3", "#37e6ff", "#ffd25e", "#b79cff", "#fff"];
-  for (var i = 0; i < 16; i++) {
-    var s = document.createElement("span");
-    s.className = "ld-sp";
-    s.textContent = sym[i % 4];
-    s.style.cssText =
-      "left:" +
-      (4 + Math.random() * 92) +
-      "%;top:" +
-      (4 + Math.random() * 90) +
-      "%;font-size:" +
-      (12 + Math.random() * 16) +
-      "px;color:" +
-      cl[i % 5] +
-      ";animation-delay:" +
-      (Math.random() * 2.6).toFixed(2) +
-      "s";
-    L.insertBefore(s, L.querySelector(".ld-card"));
-  }
-  var TIPS = [
-    "Lying is allowed... just don't get caught!",
-    "Play 1-3 cards face down and say they match the Target.",
-    "Think someone is bluffing? Call LIAR!",
-    "Cut the wrong wire and... BOOM!",
-    "Last cat standing wins!",
-  ];
-  tipI = Math.floor(Math.random() * TIPS.length);
-  tip.textContent = TIPS[tipI];
-  var tipTimer = setInterval(function () {
-    tip.classList.add("fade");
-    setTimeout(function () {
-      tipI = (tipI + 1) % TIPS.length;
-      tip.textContent = TIPS[tipI];
-      tip.classList.remove("fade");
-    }, 250);
-  }, 2200);
+
+  /* hintayin ang mga larawan ng splash bago simulan ang animation (hindi hihigit sa 2s) */
+  (function () {
+    var imgs = L.querySelectorAll("img"),
+      left = imgs.length,
+      started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      t0 = Date.now();
+      L.classList.add("go");
+      check();
+    }
+    function one() {
+      if (--left <= 0) start();
+    }
+    setTimeout(start, 2000);
+    if (!left) return start();
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].complete) one();
+      else {
+        imgs[i].addEventListener("load", one);
+        imgs[i].addEventListener("error", one);
+      }
+    }
+  })();
+
   function paint() {
-    fill.style.width = p + "%";
-    spark.style.left = p + "%";
-    pct.textContent = Math.round(p);
-    if (p > 75 && !bomb.classList.contains("pop")) bomb.classList.add("hot");
+    var n = Math.min(100, Math.round(p));
+    if (n !== shown) {
+      shown = n;
+      pct.textContent = n;
+    }
   }
   function tick() {
-    if (finished || failed) return;
+    if (failed) return;
+    if (finished) {
+      /* mabilis na akyat papuntang 100 bago mag-fade */
+      p += (100 - p) * 0.35 + 0.4;
+      if (p >= 99.5) {
+        p = 100;
+        paint();
+        setTimeout(leave, 320);
+        return;
+      }
+      paint();
+      requestAnimationFrame(tick);
+      return;
+    }
     var el = Date.now() - t0,
-      target = Math.min(88, 88 * (1 - Math.exp(-el / 900)));
+      target = Math.min(88, 88 * (1 - Math.exp(-el / 1100)));
     if (p < target) p += (target - p) * 0.12;
     paint();
     requestAnimationFrame(tick);
   }
+  function leave() {
+    L.classList.add("out");
+    resolveWait();
+    setTimeout(function () {
+      if (L.parentNode) L.parentNode.removeChild(L);
+    }, 800);
+  }
   function fail(msg) {
     failed = true;
-    clearInterval(tipTimer);
     document.getElementById("ldErrTxt").textContent = msg;
+    L.classList.add("go");
     L.classList.add("err");
   }
   function go() {
     if (finished || failed) return;
-    finished = true;
-    clearInterval(tipTimer);
-    p = 100;
-    paint();
-    bomb.classList.remove("hot");
-    bomb.classList.add("pop");
-    tip.textContent = "Ready! Let's party!";
-    setTimeout(function () {
-      L.classList.add("out");
-      resolveWait();
-      setTimeout(function () {
-        if (L.parentNode) L.parentNode.removeChild(L);
-      }, 800);
-    }, 380);
+    finished = true; /* itutuloy ng tick() hanggang 100 */
   }
   function check() {
     if (finished || failed || !loaded || !fontsOk) return;

@@ -16,6 +16,7 @@
     };
   function fit() {
     var s = Math.min(menu.clientWidth / 1920, menu.clientHeight / 1080);
+    stage.style.setProperty("--ex", Math.max(0, (menu.clientWidth / s - 1920) / 2).toFixed(1) + "px");
     stage.style.transform = "scale(" + s + ") translate(-960px,-540px)";
   }
   addEventListener("resize", fit);

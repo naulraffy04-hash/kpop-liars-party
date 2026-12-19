@@ -6,8 +6,6 @@
   /* --- baguhin dito kapag may bagong version / link --- */
   var VERSION = "1.0.0";
   var BUILD = 23;
-  var BUG_URL = ""; /* ilagay dito ang link o mailto: para sa bug report (hal. "mailto:you@email.com"). Kapag walang laman, kokopyahin lang ang info. */
-  var CREDITS = ["K-Pop Liars Party", "Made by the K-Pop Liars Party team", "3D engine: three.js"];
 
   var room = document.getElementById("room");
   if (!room || !window.KPL_SET) return;
@@ -28,10 +26,9 @@
       low: "Low", high: "High", motion: "Motion", full: "Full", reduced: "Reduced",
       confetti: "Confetti", shake: "Screen shake", alerts: "Alerts", turn: "Turn reminder",
       off: "Off", snd: "Sound", vibe: "Vibrate", both: "Both", privacy: "Privacy",
-      showname: "Show my name", nameHint: "If off, others see your idol's name.",
+      showname: "Show my name",
       data: "Data", clear: "Clear saved data", clearBtn: "Clear", sure: "Tap again", cleared: "Saved data cleared",
-      about: "About", version: "Version", credits: "Credits", bug: "Report a bug", copied: "Info copied. Send it to the developer.",
-      back: "Back", close: "Close",
+      about: "About", version: "Version", close: "Close",
       paused: "Paused", breather: "Take a breather", yourname: "Your name", players: "Players",
       resume: "Resume", how: "How to play", settings: "Settings", leave: "Leave game", on: "On"
     },
@@ -41,10 +38,9 @@
       low: "Mababa", high: "Mataas", motion: "Galaw", full: "Buo", reduced: "Bawas",
       confetti: "Confetti", shake: "Alog ng screen", alerts: "Paalala", turn: "Paalala sa turn",
       off: "Wala", snd: "Tunog", vibe: "Vibrate", both: "Pareho", privacy: "Privacy",
-      showname: "Ipakita ang pangalan ko", nameHint: "Kapag off, idol name ang makikita.",
+      showname: "Ipakita ang pangalan ko",
       data: "Data", clear: "Burahin ang data", clearBtn: "Burahin", sure: "Tap ulit", cleared: "Nabura na ang naka-save",
-      about: "Tungkol", version: "Bersyon", credits: "Credits", bug: "Report bug", copied: "Nakopya na. Ipadala sa developer.",
-      back: "Balik", close: "Isara",
+      about: "Tungkol", version: "Bersyon", close: "Isara",
       paused: "Naka-pause", breather: "Pahinga muna", yourname: "Pangalan mo", players: "Mga player",
       resume: "Ituloy", how: "Paano maglaro", settings: "Settings", leave: "Umalis sa laro", on: "On"
     }
@@ -87,8 +83,8 @@
     "</div>" +
     /* kolum 2 */
     '<div class="setCol"><h3 data-i="gfx"></h3>' +
-    row("quality", seg("segQ", ["low", "high"])) +
-    row("motion", seg("segM", ["full", "reduced"])) +
+    row("quality", seg("segQ", ["low", "high"]), "stack") +
+    row("motion", seg("segM", ["full", "reduced"]), "stack") +
     row("confetti", sw("setCf", "l_confetti")) +
     row("shake", sw("setShk", "l_shake")) +
     '<h3 data-i="alerts"></h3>' +
@@ -97,15 +93,13 @@
     /* kolum 3 */
     '<div class="setCol"><h3 data-i="privacy"></h3>' +
     row("showname", sw("setName", "l_showname")) +
-    '<p class="hint" data-i="nameHint"></p>' +
     '<h3 data-i="data"></h3>' +
+    '<div class="dataBox">' +
     row("clear", '<button type="button" class="sb" id="setClear" data-i="clearBtn"></button>') +
+    '<p class="hint note" id="setNote" aria-live="polite"></p></div>' +
     '<h3 data-i="about"></h3>' +
     '<div class="sr"><span class="sl" data-i="version"></span><b class="ver">v' + VERSION + " · " + BUILD + "</b></div>" +
-    '<div class="two"><button type="button" class="sb" id="setCred" data-i="credits"></button><button type="button" class="sb" id="setBug" data-i="bug"></button></div>' +
-    '<p class="hint note" id="setNote" aria-live="polite"></p>' +
     "</div></div>" +
-    '<div class="setCredits"><h3 data-i="credits"></h3><div id="setCredList"></div><button type="button" class="sb big" id="setBack" data-i="back"></button></div>' +
     "</div>";
   var ui = document.createElement("div");
   ui.className = "ov";
@@ -115,9 +109,6 @@
   ui.setAttribute("aria-labelledby", "setT");
   ui.innerHTML = html;
   room.appendChild(ui);
-  $("setCredList").innerHTML = CREDITS.map(function (c, i) {
-    return i === 0 ? "<b>" + c + "</b>" : "<p>" + c + "</p>";
-  }).join("") + '<p class="ver">v' + VERSION + " · build " + BUILD + "</p>";
 
   /* ---------- WIKA: i-apply ---------- */
   function applyLang() {
@@ -398,47 +389,6 @@
     say(t("cleared"));
   };
 
-  /* About */
-  $("setCred").onclick = function () {
-    $("setBox").classList.add("cred");
-    fit();
-  };
-  $("setBack").onclick = function () {
-    $("setBox").classList.remove("cred");
-    fit();
-  };
-  function copy(text) {
-    var fb = function () {
-      var ta = document.createElement("textarea"),
-        ok = false;
-      ta.value = text;
-      ta.style.cssText = "position:fixed;left:-999px;top:0;opacity:0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { ok = document.execCommand("copy"); } catch (_) {}
-      ta.remove();
-      return ok;
-    };
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fb(); });
-    } catch (_) {}
-    return Promise.resolve(fb());
-  }
-  $("setBug").onclick = function () {
-    var O = window.ONL || {};
-    var info = [
-      "K-Pop Liars Party v" + VERSION + " (build " + BUILD + ")",
-      "Device: " + navigator.userAgent,
-      "Screen: " + innerWidth + "x" + innerHeight + " @" + (window.devicePixelRatio || 1) + "x",
-      "Quality: " + V.q + " | Motion: " + (document.body.classList.contains("reduce") ? "reduced" : "full"),
-      O.inRoom ? "Room: " + O.code : "Room: -"
-    ].join("\n");
-    copy(info).then(function () {
-      say(t("copied"));
-    });
-    if (BUG_URL) try { window.open(BUG_URL, "_blank"); } catch (_) {}
-  };
-
   /* ---------- buksan / isara ---------- */
   var from = "";
   function fit() {
@@ -448,7 +398,7 @@
       h = bx.offsetHeight,
       rw = room.clientWidth || innerWidth,
       rh = room.clientHeight || innerHeight,
-      s = Math.min((rw * 0.96) / w, (rh * 0.94) / h, 1.25);
+      s = Math.min((rw * 0.86) / w, (rh * 0.78) / h, 1.1);
     bx.style.transform = "translate(-50%,-50%) scale(" + s.toFixed(3) + ")";
   }
   function open(src) {
@@ -458,7 +408,6 @@
       from = "pause";
       pu.classList.remove("show");
     }
-    $("setBox").classList.remove("cred");
     applyLang();
     refresh();
     ui.classList.add("show");
