@@ -1,0 +1,206 @@
+/* ===== HOW TO PLAY: LIQUID GLASS =====
+   Same glass language as the Lobby and Settings (18-glass.css), applied to the How to play modal.
+   Works for both copies of the slides: the main menu (#sHow) and the in-game one (#howUI).
+   Loaded last so it overrides the older solid cream sheet from 06 / 09.
+   Quality: Low (body.lowq) has no blur, so the fills become more opaque instead (variables in 18-glass.css). */
+:root {
+  --how-panel: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 236, 246, 0.5));
+  --how-ink: #4d2a40;
+  --how-title: #c42a6a;
+}
+body.lowq {
+  --how-panel: linear-gradient(145deg, rgba(255, 252, 249, 0.98), rgba(255, 238, 246, 0.97));
+}
+
+/* ---------- the big sheet ---------- */
+#mainMenu .sheet2,
+#howUI #hwSheet {
+  background: var(--how-panel) !important;
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border: 2px solid var(--g-edge) !important;
+  box-shadow: var(--g-shadow), var(--g-hi) !important;
+  outline: 0 !important;
+}
+/* soft inner glow along the top edge so the glass has a visible light source */
+#mainMenu .sheet2::after,
+#howUI #hwSheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 60% at 50% -10%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 60%);
+}
+#howUI #hwSheet {
+  border-radius: 50px;
+}
+
+/* ---------- text ---------- */
+#slides .slide,
+#hwSlides .slide {
+  color: var(--how-ink);
+}
+.slide h3 {
+  color: var(--how-title);
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.95);
+}
+.slide li p b,
+.slide .note b {
+  color: #b3235f;
+}
+
+/* ---------- screenshot frame ---------- */
+.shotbox {
+  border: 6px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow: 0 12px 30px rgba(150, 30, 90, 0.26), 0 0 0 2px rgba(236, 90, 147, 0.28), inset 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- number badges ---------- */
+.slide .shotbox i,
+.slide li i {
+  background: var(--g-pink) !important;
+  border: 3px solid var(--g-edge) !important;
+  box-shadow: 0 4px 12px rgba(184, 52, 106, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.65) !important;
+  text-shadow: 0 1px 3px rgba(120, 20, 70, 0.45);
+}
+
+/* ---------- note card ---------- */
+.slide .note {
+  background: var(--g-card) !important;
+  border: 2px solid var(--g-edge);
+  -webkit-backdrop-filter: var(--g-blur-s);
+  backdrop-filter: var(--g-blur-s);
+  box-shadow: 0 8px 20px rgba(150, 30, 90, 0.14), var(--g-hi);
+}
+
+/* ---------- arrows ---------- */
+#mainMenu #sHow .arr,
+#howUI .hwArr {
+  background-color: rgba(255, 255, 255, 0.58) !important;
+  border: 2.5px solid var(--g-edge) !important;
+  -webkit-backdrop-filter: var(--g-blur-s);
+  backdrop-filter: var(--g-blur-s);
+  box-shadow: 0 8px 20px rgba(150, 30, 90, 0.22), var(--g-hi) !important;
+}
+#howUI .hwArr:active,
+#mainMenu #sHow .arr:active {
+  box-shadow: none !important;
+}
+
+/* ---------- page dots ---------- */
+#dots i,
+#howUI #hwDots i {
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 0 0 2px rgba(236, 90, 147, 0.25), 0 2px 6px rgba(150, 30, 90, 0.15);
+}
+#dots i.on,
+#howUI #hwDots i.on {
+  background: var(--g-pink);
+  box-shadow: 0 0 14px rgba(236, 90, 147, 0.6), inset 0 1.5px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- close + Got it ---------- */
+#mainMenu #sHow #hX,
+#room#room #howUI button#hwX {
+  background: var(--g-pink) !important;
+  border: 2.5px solid var(--g-edge) !important;
+  box-shadow: 0 6px 16px rgba(184, 52, 106, 0.42), var(--g-hi) !important;
+}
+#mainMenu #sHow #hOk,
+#room#room #howUI button#hwOk {
+  background: var(--g-teal) !important;
+  border: 2.5px solid var(--g-edge) !important;
+  -webkit-backdrop-filter: var(--g-blur-s);
+  backdrop-filter: var(--g-blur-s);
+  box-shadow: 0 10px 24px rgba(22, 128, 138, 0.35), var(--g-hi) !important;
+  text-shadow: 0 2px 6px rgba(10, 90, 100, 0.4);
+}
+
+/* ---------- special card slides (3 columns) ---------- */
+.slide .spIntro {
+  position: absolute;
+  left: 0;
+  top: 78px;
+  width: 1620px;
+  margin: 0;
+  text-align: center;
+  font-size: 27px;
+  line-height: 1.4;
+  color: #7a4f66;
+}
+.slide .spRow {
+  position: absolute;
+  left: 0;
+  top: 150px;
+  width: 1620px;
+  display: flex;
+  gap: 30px;
+}
+.slide .spc {
+  flex: 1;
+  box-sizing: border-box;
+  height: 600px;
+  padding: 22px 26px 20px;
+  border-radius: 30px;
+  background: var(--g-card);
+  border: 2px solid var(--g-edge);
+  -webkit-backdrop-filter: var(--g-blur-s);
+  backdrop-filter: var(--g-blur-s);
+  box-shadow: 0 10px 26px rgba(150, 30, 90, 0.16), var(--g-hi);
+  text-align: center;
+}
+.slide .spc img {
+  display: block;
+  width: 168px;
+  height: 241px;
+  margin: 0 auto 14px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 4px solid #fff;
+  box-shadow: 0 10px 22px rgba(150, 30, 90, 0.3), 0 0 0 2px rgba(236, 90, 147, 0.3);
+}
+.slide .spc h4 {
+  margin: 0 0 8px;
+  font-size: 38px;
+  line-height: 1.1;
+  color: var(--how-title);
+}
+.slide .spc .tag {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 18px;
+  border-radius: 20px;
+  font-size: 21px;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: var(--g-teal);
+  border: 2px solid var(--g-edge);
+  text-shadow: 0 1px 3px rgba(10, 90, 100, 0.4);
+}
+.slide .spc .tag.auto {
+  background: var(--g-pink);
+  text-shadow: 0 1px 3px rgba(120, 20, 70, 0.4);
+}
+.slide .spc p {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.42;
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* richer explanations: slightly smaller text so 3 to 4 bullets fit */
+.slide li p { font-size: 30px; line-height: 1.42; }
+.slide li { margin-bottom: 22px; }
+
+/* 7 pages: dots are wider now, so the arrows sit further out */
+#mainMenu #sHow #sPrev { left: 640px !important; }
+#mainMenu #sHow #sNext { left: 1204px !important; }
+#howUI #hwPrev { left: 568px; }
+#howUI #hwNext { left: 1132px; }
+
+/* special cards: a bit more text size, and clear space above the arrows */
+.slide .spc { height: 560px; }
+.slide .spc p { font-size: 28px; }

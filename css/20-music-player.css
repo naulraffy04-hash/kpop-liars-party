@@ -1,0 +1,591 @@
+/* ===== MUSIC PLAYER (kapareho ng itsura ng Settings: milky glass, cocoa/rose na text, pink na accent) =====
+   Naka-design sa 384x160; sina-scale ng music-player.js (--ks) para kasya sa maliit na phone.
+   Mga kulay galing sa 02-cozy-theme.css / 18-glass.css (cream, cocoa #5b3b4d, rose #ec5a93, heading #c42a6a). */
+#kmp {
+  --kp1: rgba(255, 255, 255, 0.82);
+  --kp2: rgba(255, 240, 247, 0.6);
+  --kpink: rgba(255, 255, 255, 0.7);
+  --kpink2: linear-gradient(160deg, rgba(255, 168, 205, 0.95), rgba(232, 70, 134, 0.88));
+  --krose: #ec5a93;
+  --khead: #c42a6a;
+  --kink: #5b3b4d;
+  --kink2: #7a4a63;
+  --kshade: none;
+  --kglow: rgba(150, 30, 90, 0.28);
+  position: absolute;
+  z-index: 35;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  top: 50%;
+  width: 384px;
+  height: 160px;
+  margin-top: -80px;
+  transform: scale(var(--ks, 1));
+  transform-origin: right center;
+  pointer-events: none;
+  font-family: "Gowun Dodum", system-ui, sans-serif;
+  color: var(--kink);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Quality: Low = walang blur, kaya opaque ang fill (tulad ng ibang glass sa laro) */
+body.lowq #kmp {
+  --kp1: rgba(255, 250, 246, 0.98);
+  --kp2: rgba(255, 238, 246, 0.96);
+}
+#kmp button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#kmp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+
+/* ---------- tab (kapag nakatago) ---------- */
+#kmp .kmp-tab {
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  width: 42px;
+  height: 66px;
+  margin-top: -33px;
+  border-radius: 20px 0 0 20px;
+  background: linear-gradient(160deg, var(--kp1), var(--kp2));
+  border: 2px solid #fff;
+  border-right: 0;
+  color: var(--khead);
+  -webkit-backdrop-filter: var(--g-blur-s, blur(12px) saturate(160%));
+  backdrop-filter: var(--g-blur-s, blur(12px) saturate(160%));
+  box-shadow:
+    -3px 5px 14px var(--kglow),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  pointer-events: auto;
+  transition:
+    transform 0.28s cubic-bezier(0.3, 1.3, 0.5, 1),
+    opacity 0.2s;
+}
+#kmp .kmp-tab .kmp-nt {
+  width: 20px;
+  height: 20px;
+  margin-left: -6px;
+}
+#kmp .kmp-tab:active {
+  transform: translateX(-3px) scale(0.96);
+}
+#kmp .kmp-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  margin-left: -6px;
+}
+#kmp .kmp-eq i {
+  width: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--kink);
+}
+#kmp.playing .kmp-eq i {
+  animation: kmpEq 0.9s ease-in-out infinite;
+}
+#kmp.playing .kmp-eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+#kmp.playing .kmp-eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes kmpEq {
+  0%, 100% { height: 3px; }
+  50% { height: 10px; }
+}
+#kmp[data-open="1"] .kmp-tab {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(30px);
+}
+
+/* ---------- card ---------- */
+#kmp .kmp-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--kp1), var(--kp2));
+  border: 2.5px solid #fff;
+  box-shadow:
+    0 12px 28px var(--kglow),
+    var(--g-hi, inset 0 1.5px 0 rgba(255, 255, 255, 0.9));
+  -webkit-backdrop-filter: var(--g-blur, blur(22px) saturate(180%));
+  backdrop-filter: var(--g-blur, blur(22px) saturate(180%));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(calc(100% + 40px));
+  transition:
+    transform 0.34s cubic-bezier(0.3, 1.15, 0.5, 1),
+    opacity 0.22s,
+    visibility 0s 0.34s;
+}
+#kmp[data-open="1"] .kmp-card {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    transform 0.34s cubic-bezier(0.3, 1.15, 0.5, 1),
+    opacity 0.22s,
+    visibility 0s;
+}
+#kmp[data-open="1"][data-list="1"] .kmp-card {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s, visibility 0s 0.15s;
+}
+#kmp .kmp-art {
+  position: absolute;
+  left: 12px;
+  top: 24px;
+  width: 112px;
+  height: 112px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 4px 10px var(--kglow),
+    0 0 0 2.5px #fff;
+}
+#kmp .kmp-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+#kmp.playing .kmp-art {
+  animation: kmpBob 2.4s ease-in-out infinite;
+}
+@keyframes kmpBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px) rotate(-1deg); }
+}
+#kmp .kmp-side {
+  position: absolute;
+  left: 139px;
+  right: 19px;
+  top: 0;
+  bottom: 0;
+}
+/* title + artist (nasa bakanteng espasyo sa itaas ng bar) */
+#kmp .kmp-meta {
+  position: absolute;
+  left: 0;
+  right: 56px;
+  top: 12px;
+  line-height: 1.15;
+  overflow: hidden;
+}
+#kmp .kmp-title {
+  display: block;
+  font-family: "Bagel Fat One", "Gowun Dodum", system-ui, sans-serif;
+  font-size: 17px;
+  letter-spacing: 0.2px;
+  color: var(--khead);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#kmp .kmp-artist {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--kink2);
+  text-shadow: var(--kshade);
+}
+#kmp .kmp-top {
+  position: absolute;
+  right: -8px;
+  top: 8px;
+  display: flex;
+  gap: 5px;
+}
+#kmp .kmp-top button {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+}
+
+/* ---------- buttons: tulad ng .sb sa Settings (puting bilog na may outline), pink kapag aktibo ---------- */
+#kmp .kmp-top button,
+#kmp .kmp-ctl button,
+#kmp .kmp-lh button {
+  color: var(--khead);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.62));
+  border: 2px solid #fff;
+  box-shadow:
+    0 3px 10px rgba(150, 30, 90, 0.2),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+}
+#kmp .kmp-top button:active,
+#kmp .kmp-ctl button:active,
+#kmp .kmp-lh button:active {
+  box-shadow: none;
+}
+/* play + repeat/shuffle na naka-on = pink gradient, puting icon */
+#kmp .kmp-ctl .kmp-pp,
+#kmp .kmp-ctl .kmp-md.on {
+  color: #fff;
+  background: var(--kpink2);
+  box-shadow:
+    0 3px 12px rgba(236, 90, 147, 0.45),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6);
+}
+#kmp .kmp-ctl .kmp-md.on svg {
+  filter: none;
+}
+#kmp .kmp-ctl .kmp-md.on::after {
+  display: none;
+}
+#kmp .kmp-ctl .kmp-md.on .kmp-one {
+  color: #fff;
+}
+
+/* seek bar (puti + aqua, tulad ng mockup) */
+#kmp .kmp-seek {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 58px;
+  height: 20px;
+}
+#kmp .kmp-seek input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  --p: 0%;
+}
+#kmp .kmp-seek input:focus {
+  outline: 0;
+}
+#kmp .kmp-seek input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--krose) var(--p), #ecd9cf var(--p));
+}
+#kmp .kmp-seek input::-moz-range-track {
+  height: 3px;
+  border-radius: 3px;
+  background: #ecd9cf;
+}
+#kmp .kmp-seek input::-moz-range-progress {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--krose);
+}
+#kmp .kmp-seek input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--krose);
+  box-shadow: 0 2px 4px rgba(60, 20, 40, 0.35);
+}
+#kmp .kmp-seek input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--krose);
+  box-shadow: 0 2px 4px rgba(60, 20, 40, 0.35);
+}
+#kmp .kmp-times {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 80px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-shadow: var(--kshade);
+  font-variant-numeric: tabular-nums;
+}
+
+/* controls */
+#kmp .kmp-ctl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#kmp .kmp-ctl button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: transform 0.12s;
+}
+#kmp .kmp-ctl button:active {
+  transform: scale(0.88);
+}
+#kmp .kmp-ctl button svg {
+  width: 20px;
+  height: 20px;
+}
+#kmp .kmp-ctl .kmp-pn svg {
+  width: 22px;
+  height: 22px;
+}
+#kmp .kmp-ctl .kmp-pp {
+  width: 48px;
+  height: 48px;
+}
+#kmp .kmp-ctl .kmp-pp svg {
+  width: 26px;
+  height: 26px;
+}
+#kmp .kmp-ctl .kmp-md svg {
+  width: 19px;
+  height: 19px;
+  opacity: 0.78;
+}
+#kmp .kmp-ctl .kmp-md.on svg {
+  opacity: 1;
+}
+/* tuldok sa ilalim kapag naka-on ang repeat/shuffle */
+#kmp .kmp-ctl .kmp-md::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--krose);
+  opacity: 0;
+}
+#kmp .kmp-ctl .kmp-md.on::after {
+  opacity: 1;
+}
+#kmp .kmp-ctl .kmp-one {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--kink);
+  display: none;
+}
+#kmp .kmp-ctl .kmp-md[data-m="one"] .kmp-one {
+  display: block;
+}
+#kmp.muted .kmp-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- playlist (pumili ng kanta) ---------- */
+#kmp .kmp-list {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 384px;
+  height: var(--lh, 280px);
+  margin-top: calc(var(--lh, 280px) / -2);
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--kp1), var(--kp2));
+  border: 2.5px solid #fff;
+  box-shadow:
+    0 12px 28px var(--kglow),
+    var(--g-hi, inset 0 1.5px 0 rgba(255, 255, 255, 0.9));
+  -webkit-backdrop-filter: var(--g-blur, blur(22px) saturate(180%));
+  backdrop-filter: var(--g-blur, blur(22px) saturate(180%));
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(24px) scale(0.97);
+  transform-origin: right center;
+  transition: opacity 0.18s, transform 0.22s, visibility 0s 0.22s;
+}
+#kmp[data-open="1"][data-list="1"] .kmp-list {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 0.18s, transform 0.22s, visibility 0s;
+}
+#kmp .kmp-lh {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 4px 14px;
+}
+#kmp .kmp-lh b {
+  flex: 1;
+  font-family: "Bagel Fat One", "Gowun Dodum", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  text-shadow: var(--kshade);
+}
+#kmp .kmp-lh button {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 50%;
+}
+#kmp .kmp-ul {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 8px 10px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #fff transparent;
+}
+#kmp .kmp-ul::-webkit-scrollbar {
+  width: 5px;
+}
+#kmp .kmp-ul::-webkit-scrollbar-thumb {
+  background: #fff;
+  border-radius: 5px;
+}
+#kmp .kmp-ul li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 8px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+#kmp .kmp-ul li:active {
+  background: rgba(236, 90, 147, 0.14);
+}
+#kmp .kmp-ul li.cur {
+  background: var(--kpink2);
+  box-shadow:
+    0 3px 10px rgba(236, 90, 147, 0.4),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6);
+}
+#kmp .kmp-ul li.cur .t b,
+#kmp .kmp-ul li.cur .t span {
+  color: #fff;
+}
+#kmp .kmp-ul li.cur .eq i {
+  background: #fff;
+}
+#kmp .kmp-ul img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #fff;
+}
+#kmp .kmp-ul .t {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.15;
+}
+#kmp .kmp-ul .t b {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--kshade);
+}
+#kmp .kmp-ul .t span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#kmp .kmp-ul .n {
+  flex: none;
+  width: 16px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.8;
+}
+#kmp .kmp-ul li.cur .n {
+  display: none;
+}
+#kmp .kmp-ul .eq {
+  display: none;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  width: 16px;
+  height: 11px;
+  justify-content: flex-end;
+}
+#kmp .kmp-ul li.cur .eq {
+  display: flex;
+}
+#kmp .kmp-ul .eq i {
+  width: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--kink);
+}
+#kmp.playing .kmp-ul li.cur .eq i {
+  animation: kmpEq 0.9s ease-in-out infinite;
+}
+#kmp.playing .kmp-ul li.cur .eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+#kmp.playing .kmp-ul li.cur .eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #kmp * {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+  }
+}
