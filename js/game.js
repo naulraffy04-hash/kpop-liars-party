@@ -15,8 +15,8 @@ const FACES = {
   moon: ["🌙", "linear-gradient(150deg,#7aa2ff,#2b3fa8)"],
   bolt: ["⚡", "linear-gradient(150deg,#ffe45e,#d98a00)"],
 };
-/* mga picture sa harap ng baraha: images/idol-1.jpg ... idol-45.jpg (random ang napipili kada laro). Kapag nagdagdag ng larawan, itaas ang length. */
-const PICS = Array.from({ length: 45 }, (_, i) => `images/idol-${i + 1}.jpg`);
+/* mga picture sa harap ng baraha: images2/idol-1.jpg ... idol-45.jpg (random ang napipili kada laro). Kapag nagdagdag ng larawan, itaas ang length. */
+const PICS = Array.from({ length: 45 }, (_, i) => `images2/idol-${i + 1}.jpg`);
 /* special cards (online): ang estado ay hawak ng js/special.js */
 window.KPL_SP = window.KPL_SP || { mine: null, pz: -1, dg: -1, nlo: -1, used: false };
 const TY = (k) => k.split(":")[0]; /* klase ng baraha: "star:2" -> "star" */

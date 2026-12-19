@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, ".."), www = path.join(root, "www");
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(www, { recursive: true });
-for (const f of ["index.html", "css", "js", "images"]) fs.cpSync(path.join(root, f), path.join(www, f), { recursive: true });
+for (const f of ["index.html", "css", "js", "images", "images2"]) fs.cpSync(path.join(root, f), path.join(www, f), { recursive: true });
 /* tinatanggap kahit https://... (gagawing wss://), at inaalis ang sobrang / sa dulo */
 let server = (process.env.KPL_SERVER || "").trim().replace(/^https?:\/\//i, "wss://").replace(/\/+$/, "");
 if (server && !/^wss:\/\//i.test(server)) server = "wss://" + server;
